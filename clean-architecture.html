@@ -1,0 +1,147 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clean Architecture | مرجع Flutter Architecture</title><link rel="stylesheet" href="vendor/bootstrap.rtl.min.css"><link rel="stylesheet" href="assets/style.css"><script>try{var t=localStorage.getItem('theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t){document.documentElement.dataset.theme=t;document.documentElement.setAttribute('data-bs-theme',t)}}catch(e){}</script></head><body>
+<header class="top"><button class="menu" id="menu" type="button" data-bs-toggle="offcanvas" data-bs-target="#side" aria-controls="side" aria-label="القائمة">☰</button><a class="brand" href="index.html"><span class="logo">F</span> مرجع Flutter Architecture</a><div class="search"><input id="q" type="search" placeholder="ابحث في المرجع…" autocomplete="off" aria-label="بحث"><div id="results" class="results" hidden></div></div><button id="theme" class="icon" aria-label="تغيير الثيم">◐</button></header>
+<div class="shell"><nav class="side offcanvas-lg offcanvas-start" tabindex="-1" id="side" aria-label="الأقسام"><div class="offcanvas-header d-lg-none"><h5 class="offcanvas-title">الأقسام</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#side" aria-label="إغلاق"></button></div><div class="offcanvas-body flex-column"><a href="index.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>الرئيسية</a><a href="clean-architecture.html" class="active" aria-current="page"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17l9 5 9-5" opacity=".5"/></svg></span>Clean Architecture</a><a href="feature-first.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span>Feature-first + مثال كامل</a><a href="dependency-injection.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6"/><path d="M6 8h12v4a6 6 0 01-12 0z"/><path d="M12 18v4"/></svg></span>Dependency Injection</a><a href="responsive.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="11" rx="2"/><rect x="14" y="9" width="8" height="12" rx="2"/></svg></span>Responsive في Flutter</a><a href="decision-guide.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>دليل القرار: أضع الكود فين؟</a><a href="testing.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span>الاختبار (Testing)</a><a href="sources.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M4 17a3 3 0 013-3h12"/></svg></span>المصادر والمصطلحات</a></div></nav><main><article><h1>Clean Architecture في Flutter</h1>
+<p class="lead">الفكرة: افصل منطق التطبيق (القواعد اللي بتحدد التطبيق بيعمل إيه) عن التفاصيل (Flutter, الشبكة, الـ database)، علشان تقدر تغيّر التفاصيل بدون ما تكسر القواعد، وتختبر القواعد بدون جهاز.</p>
+
+<h2 id="why">ليه نستخدمها؟<a class="anchor" href="#why" aria-label="رابط">#</a></h2>
+<ul>
+<li><b>قابلية الاختبار:</b> الـ business logic هي Dart خالص، تتختبر بـ unit test في ميلي ثانية.</li>
+<li><b>قابلية التغيير:</b> بدّلت Dio بـ http، أو Firebase بـ REST؟ بتغيّر طبقة الـ data بس.</li>
+<li><b>وضوح:</b> أي واحد في الفريق يعرف الكود الفلاني مكانه فين.</li>
+<li><b>الثمن:</b> ملفات أكتر وكود "ربط" (boilerplate). ده مقبول في المشاريع المتوسطة والكبيرة، لكنه زيادة عن اللزوم في تطبيق صغير.</li>
+</ul>
+
+<h2 id="layers">الطبقات الثلاث<a class="anchor" href="#layers" aria-label="رابط">#</a></h2>
+<figure class="diagram"><svg viewBox="0 0 640 230" role="img" aria-label="Presentation و Data يعتمدان على Domain">
+<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f7bff"/></marker></defs>
+<rect x="10" y="60" width="170" height="130" rx="16" fill="#e8edff" stroke="#3b4fd0" stroke-width="2"/><text x="95" y="105" text-anchor="middle" font-size="17" font-weight="700" fill="#1d2a8a" style="fill:#1d2a8a">Presentation</text><text x="95" y="132" text-anchor="middle" font-size="13" style="fill:#1d2a8a">Widgets · Cubit/Bloc</text><text x="95" y="152" text-anchor="middle" font-size="13" style="fill:#1d2a8a">Pages · State</text>
+<rect x="235" y="40" width="170" height="170" rx="16" fill="#fff1d6" stroke="#d99000" stroke-width="3"/><text x="320" y="95" text-anchor="middle" font-size="17" font-weight="700" style="fill:#7a4d00">Domain</text><text x="320" y="122" text-anchor="middle" font-size="13" style="fill:#7a4d00">Entities · UseCases</text><text x="320" y="142" text-anchor="middle" font-size="13" style="fill:#7a4d00">Repository (interface)</text><text x="320" y="162" text-anchor="middle" font-size="13" style="fill:#7a4d00">Failures</text>
+<rect x="460" y="60" width="170" height="130" rx="16" fill="#e2f7ee" stroke="#0d7a52" stroke-width="2"/><text x="545" y="105" text-anchor="middle" font-size="17" font-weight="700" style="fill:#0a5c3d">Data</text><text x="545" y="132" text-anchor="middle" font-size="13" style="fill:#0a5c3d">Models · DataSources</text><text x="545" y="152" text-anchor="middle" font-size="13" style="fill:#0a5c3d">Repository (impl)</text>
+<line x1="180" y1="125" x2="233" y2="125" stroke="#0f7bff" stroke-width="3" marker-end="url(#ar)"/><line x1="460" y1="125" x2="407" y2="125" stroke="#0f7bff" stroke-width="3" marker-end="url(#ar)"/>
+</svg>
+<figcaption>السهم = "يعتمد على". الاتنين بيشاوروا على الـ Domain، والـ Domain مفيش منه أسهم طالعة.</figcaption></figure>
+
+<h3 id="presentation">1) Presentation layer<a class="anchor" href="#presentation" aria-label="رابط">#</a></h3>
+<p>كل اللي المستخدم بيشوفه ويتفاعل معاه: Widgets, Pages, وإدارة الـ state (Cubit / Bloc / Riverpod / أي حاجة). بتكلّم الـ <b>UseCases</b> بس، ومبتعرفش منين جت الداتا.</p>
+<h3 id="domain">2) Domain layer (القلب)<a class="anchor" href="#domain" aria-label="رابط">#</a></h3>
+<p>Dart خالص، <b>بدون</b> <code>import 'package:flutter/...'</code> ولا Dio ولا SharedPreferences. فيها:</p>
+<ul>
+<li><b>Entities:</b> الكائنات الأساسية للـ business (Product, User). بسيطة وغير مرتبطة بـ JSON.</li>
+<li><b>UseCases:</b> عمل واحد من أعمال التطبيق (GetProducts, LoginUser).</li>
+<li><b>Repository interfaces:</b> عقد (abstract class) بيوصف "إيه اللي محتاجه من الداتا" بدون "إزاي".</li>
+<li><b>Failures:</b> أنواع الأخطاء بلغة الـ business (ServerFailure, NetworkFailure).</li>
+</ul>
+<h3 id="data">3) Data layer<a class="anchor" href="#data" aria-label="رابط">#</a></h3>
+<p>بتنفّذ الـ interfaces بتاعة الـ domain. فيها <b>Models</b> (Entity + fromJson/toJson)، <b>DataSources</b> (remote بـ Dio، local بـ SharedPreferences/Hive/Drift)، و <b>Repository implementation</b> اللي بتقرر "نجيب من الشبكة ولا من الـ cache" وبتحوّل الـ exceptions لـ Failures.</p>
+
+<h2 id="rule">الـ Dependency Rule<a class="anchor" href="#rule" aria-label="رابط">#</a></h2>
+<div class="callout"><span class="ttl">القاعدة</span>كود في طبقة داخلية (domain) <b>ممنوع</b> يعمل import لأي حاجة من طبقة خارجية (data / presentation). العكس مسموح.</div>
+<p>طيب الـ domain بيستدعي الـ data إزاي بدون ما يعتمد عليها؟ بـ <b>Dependency Inversion</b>: الـ domain بيعرّف <code>abstract class ProductRepository</code>، والـ data بتعمل <code>ProductRepositoryImpl implements ProductRepository</code>. وقت التشغيل الـ DI container (get_it) بيدّي الـ UseCase النسخة الحقيقية.</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">domain/repositories/product_repository.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-c">// <bdi>الـ domain بيعرّف "العقد" فقط</bdi></span>
+<span class="t-k">abstract</span> <span class="t-k">interface</span> <span class="t-k">class</span> <span class="t-ty">ProductRepository</span> {
+  <span class="t-ty">Future</span>&lt;<span class="t-ty">Either</span>&lt;<span class="t-ty">Failure</span>, <span class="t-ty">List</span>&lt;<span class="t-ty">Product</span>&gt;&gt;&gt; <span class="t-f">getProducts</span>();
+}</code></pre></figure>
+<figure class="code" dir="ltr"><figcaption><span class="fname">data/repositories/product_repository_impl.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-c">// <bdi>الـ data بتنفّذ العقد، وبتعمل import للـ domain (الاتجاه الصح)</bdi></span>
+<span class="t-k">import</span> <span class="t-s">'../../domain/repositories/product_repository.dart'</span>;
+
+<span class="t-k">class</span> <span class="t-ty">ProductRepositoryImpl</span> <span class="t-k">implements</span> <span class="t-ty">ProductRepository</span> { <span class="t-c">/* ... */</span> }</code></pre></figure>
+<div class="callout bad"><span class="ttl">علامة إنذار</span>لو لقيت <code>import 'package:dio/dio.dart'</code> أو <code>package:flutter/material.dart</code> جوه ملف في <code>domain/</code>، يبقى القاعدة اتكسرت.</div>
+
+<h2 id="entities">Entity مقابل Model<a class="anchor" href="#entities" aria-label="رابط">#</a></h2>
+<table><thead><tr><th></th><th>Entity (domain)</th><th>Model (data)</th></tr></thead><tbody>
+<tr><td>الغرض</td><td>تمثيل الـ business object</td><td>تمثيل شكل الداتا الخارجية (JSON / DB row)</td></tr>
+<tr><td>يعرف JSON؟</td><td>لا</td><td>أيوه: <code>fromJson</code> / <code>toJson</code></td></tr>
+<tr><td>بيتغير لما</td><td>قواعد الـ business تتغير</td><td>شكل الـ API يتغير</td></tr>
+<tr><td>بتستخدمه</td><td>كل الطبقات</td><td>طبقة الـ data بس (وبيخرج منها كـ Entity)</td></tr>
+</tbody></table>
+<p>طريقتين شائعتين: (أ) <code>Model extends Entity</code> (أسلوب Reso Coder، أبسط)، أو (ب) Model منفصل تماماً وفي <code>toEntity()</code> بتحوّل. (ب) أنضف لما شكل الـ API يختلف كتير عن الـ Entity. وعادةً بيتولّد الكود بـ <code>freezed</code> أو <code>json_serializable</code>.</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">domain/entities/product.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">import</span> <span class="t-s">'package:equatable/equatable.dart'</span>;
+
+<span class="t-k">class</span> <span class="t-ty">Product</span> <span class="t-k">extends</span> <span class="t-ty">Equatable</span> {
+  <span class="t-k">const</span> <span class="t-ty">Product</span>({<span class="t-k">required</span> <span class="t-k">this</span>.id, <span class="t-k">required</span> <span class="t-k">this</span>.name, <span class="t-k">required</span> <span class="t-k">this</span>.price});
+
+  <span class="t-k">final</span> <span class="t-ty">int</span> id;
+  <span class="t-k">final</span> <span class="t-ty">String</span> name;
+  <span class="t-k">final</span> <span class="t-ty">double</span> price;
+
+  <span class="t-a">@override</span>
+  <span class="t-ty">List</span>&lt;<span class="t-ty">Object</span>?&gt; <span class="t-k">get</span> props =&gt; [id, name, price];
+}</code></pre></figure>
+<figure class="code" dir="ltr"><figcaption><span class="fname">data/models/product_model.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-c">// <bdi>أسلوب (أ): Model extends Entity</bdi></span>
+<span class="t-k">class</span> <span class="t-ty">ProductModel</span> <span class="t-k">extends</span> <span class="t-ty">Product</span> {
+  <span class="t-k">const</span> <span class="t-ty">ProductModel</span>({<span class="t-k">required</span> <span class="t-k">super</span>.id, <span class="t-k">required</span> <span class="t-k">super</span>.name, <span class="t-k">required</span> <span class="t-k">super</span>.price});
+
+  <span class="t-k">factory</span> <span class="t-ty">ProductModel</span>.<span class="t-f">fromJson</span>(<span class="t-ty">Map</span>&lt;<span class="t-ty">String</span>, <span class="t-k">dynamic</span>&gt; json) =&gt; <span class="t-ty">ProductModel</span>(
+        id: json[<span class="t-s">'id'</span>] <span class="t-k">as</span> <span class="t-ty">int</span>,
+        name: json[<span class="t-s">'name'</span>] <span class="t-k">as</span> <span class="t-ty">String</span>,
+        price: (json[<span class="t-s">'price'</span>] <span class="t-k">as</span> <span class="t-ty">num</span>).<span class="t-f">toDouble</span>(),
+      );
+
+  <span class="t-ty">Map</span>&lt;<span class="t-ty">String</span>, <span class="t-k">dynamic</span>&gt; <span class="t-f">toJson</span>() =&gt; {<span class="t-s">'id'</span>: id, <span class="t-s">'name'</span>: name, <span class="t-s">'price'</span>: price};
+}</code></pre></figure>
+
+<h2 id="usecases">UseCases<a class="anchor" href="#usecases" aria-label="رابط">#</a></h2>
+<p>UseCase = <b>عمل واحد</b> من اللي المستخدم يقدر يعمله، له اسم فعل واضح. بيجمع الـ business rules وبينادي على الـ repository. الـ Cubit بيستدعيه بدل ما يكلّم الـ repository مباشرة.</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">core/usecase/usecase.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">abstract</span> <span class="t-k">interface</span> <span class="t-k">class</span> <span class="t-ty">UseCase</span>&lt;<span class="t-ty">T</span>, <span class="t-ty">Params</span>&gt; {
+  <span class="t-ty">Future</span>&lt;<span class="t-ty">Either</span>&lt;<span class="t-ty">Failure</span>, <span class="t-ty">T</span>&gt;&gt; <span class="t-f">call</span>(<span class="t-ty">Params</span> params);
+}
+
+<span class="t-k">class</span> <span class="t-ty">NoParams</span> {
+  <span class="t-k">const</span> <span class="t-ty">NoParams</span>();
+}</code></pre></figure>
+<figure class="code" dir="ltr"><figcaption><span class="fname">domain/usecases/get_products.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">class</span> <span class="t-ty">GetProducts</span> <span class="t-k">implements</span> <span class="t-ty">UseCase</span>&lt;<span class="t-ty">List</span>&lt;<span class="t-ty">Product</span>&gt;, <span class="t-ty">NoParams</span>&gt; {
+  <span class="t-k">const</span> <span class="t-ty">GetProducts</span>(<span class="t-k">this</span>._repository);
+  <span class="t-k">final</span> <span class="t-ty">ProductRepository</span> _repository;
+
+  <span class="t-a">@override</span>
+  <span class="t-ty">Future</span>&lt;<span class="t-ty">Either</span>&lt;<span class="t-ty">Failure</span>, <span class="t-ty">List</span>&lt;<span class="t-ty">Product</span>&gt;&gt;&gt; <span class="t-f">call</span>(<span class="t-ty">NoParams</span> params) =&gt;
+      _repository.<span class="t-f">getProducts</span>();
+}</code></pre></figure>
+<p>كلمة <code>call</code> بتخليك تستدعي الـ UseCase كأنه function: <code>await getProducts(const NoParams())</code>.</p>
+<div class="callout warn"><span class="ttl">امتى الـ UseCase "pass-through" مبرر؟</span>لو الـ UseCase بيمرر الاستدعاء للـ repository بس (زي فوق)، ممكن يبان زيادة. بيستاهل لما: فيه business rule (مثلاً: "الخصم ماينفعش يزيد عن 50%")، أو بيجمع أكتر من repository، أو الفريق متفق إن الـ Presentation ما تكلمش الـ repository مباشرة (اتساق). وفي تطبيق صغير ممكن تستغنى عنه وتخلي الـ Cubit يكلّم الـ repository.</div>
+
+<h2 id="repositories">Repositories<a class="anchor" href="#repositories" aria-label="رابط">#</a></h2>
+<p>الـ Repository هو "المصدر الوحيد للحقيقة" لنوع من الداتا. شكله الخارجي (interface) في الـ domain، والتنفيذ في الـ data. شغله:</p>
+<ul><li>يختار المصدر (remote / local cache).</li><li>يحوّل الـ Model لـ Entity.</li><li>يمسك الـ exceptions ويرجّعها <b>Failure</b> (مفيش exception بيعدي للـ domain).</li></ul>
+
+<h2 id="errors">معالجة الأخطاء: Exception مقابل Failure<a class="anchor" href="#errors" aria-label="رابط">#</a></h2>
+<p>طبقة الـ data (DataSource) <b>بترمي</b> exceptions (ServerException, CacheException). الـ Repository <b>بيمسكها</b> ويرجّع <code>Either&lt;Failure, T&gt;</code>. كده الـ UseCase والـ Cubit بيتعاملوا مع القيمة المرجعة، وماحدش بيحتاج try/catch. الـ <code>Either</code> جاية من حزمة <code>fpdart</code> (أو <code>dartz</code> في أمثلة Reso Coder القديمة)، وبتتقرا: <code>Left</code> = فشل، <code>Right</code> = نجاح.</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">core/error/failures.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">sealed</span> <span class="t-k">class</span> <span class="t-ty">Failure</span> {
+  <span class="t-k">const</span> <span class="t-ty">Failure</span>(<span class="t-k">this</span>.message);
+  <span class="t-k">final</span> <span class="t-ty">String</span> message;
+}
+
+<span class="t-k">final</span> <span class="t-k">class</span> <span class="t-ty">ServerFailure</span> <span class="t-k">extends</span> <span class="t-ty">Failure</span> {
+  <span class="t-k">const</span> <span class="t-ty">ServerFailure</span>([<span class="t-k">super</span>.message = <span class="t-s">'حصل خطأ في السيرفر'</span>]);
+}
+
+<span class="t-k">final</span> <span class="t-k">class</span> <span class="t-ty">NetworkFailure</span> <span class="t-k">extends</span> <span class="t-ty">Failure</span> {
+  <span class="t-k">const</span> <span class="t-ty">NetworkFailure</span>([<span class="t-k">super</span>.message = <span class="t-s">'مفيش اتصال بالإنترنت'</span>]);
+}
+
+<span class="t-k">final</span> <span class="t-k">class</span> <span class="t-ty">CacheFailure</span> <span class="t-k">extends</span> <span class="t-ty">Failure</span> {
+  <span class="t-k">const</span> <span class="t-ty">CacheFailure</span>([<span class="t-k">super</span>.message = <span class="t-s">'مفيش داتا محفوظة'</span>]);
+}</code></pre></figure>
+<p>لأن <code>Failure</code> هنا <code>sealed</code>، الـ <code>switch</code> على أنواعها بيجبرك الـ compiler تغطي كل الحالات. وبديل حديث لـ <code>Either</code>: تعمل <code>sealed class Result&lt;T&gt;</code> خاصة بيك بدون حزمة خارجية.</p>
+
+<h2 id="flow">رحلة طلب كاملة<a class="anchor" href="#flow" aria-label="رابط">#</a></h2>
+<ol class="steps">
+<li>المستخدم يفتح الشاشة، فالـ <b>Page</b> تنادي <code>cubit.load()</code>.</li>
+<li>الـ <b>Cubit</b> ينادي <code>getProducts(NoParams())</code>.</li>
+<li>الـ <b>UseCase</b> ينادي <code>repository.getProducts()</code> (الـ interface).</li>
+<li>الـ <b>RepositoryImpl</b> ينادي <code>remoteDataSource.fetchProducts()</code> فيرجع <code>List&lt;ProductModel&gt;</code>، ويحفظها في الـ cache.</li>
+<li>الـ Repository يرجّع <code>Right(products)</code> (أو <code>Left(failure)</code>).</li>
+<li>الـ Cubit يعمل <code>emit</code> لحالة جديدة، والـ <b>BlocBuilder</b> يعيد رسم الشاشة.</li>
+</ol>
+
+<h2 id="official">مقارنة مع توصية Flutter الرسمية<a class="anchor" href="#official" aria-label="رابط">#</a></h2>
+<p>دليل Flutter الرسمي ("Guide to app architecture") بيقسّم التطبيق لـ <b>UI layer</b> و <b>Data layer</b>، وبيوصي بنمط <b>MVVM</b> في الـ UI. وبيقول إن الـ <b>domain layer اختياري</b> وبيتضاف للتطبيقات المعقدة، وفيه الـ use-cases (interactors).</p>
+<table><thead><tr><th>Clean Architecture (هذا المرجع)</th><th>Flutter الرسمي</th></tr></thead><tbody>
+<tr><td>Presentation (Widget + Cubit)</td><td>UI layer: View + ViewModel</td></tr>
+<tr><td>Domain (Entity, UseCase, Repo interface)</td><td>Domain layer (اختياري): use-cases</td></tr>
+<tr><td>Data (Model, DataSource, Repo impl)</td><td>Data layer: Repository + Service</td></tr>
+<tr><td>Repository interface في الـ domain</td><td>Repository في الـ data layer (كلاس مباشرة)</td></tr>
+</tbody></table>
+<div class="callout ok"><span class="ttl">الخلاصة العملية</span>الاتنين متوافقين في الفكرة: فصل المسؤوليات وـ Repository كمصدر وحيد للداتا. الـ Cubit عندك = ViewModel عندهم. ابدأ بالمستوى اللي المشروع محتاجه، وزوّد طبقة الـ domain لما المنطق يكبر.</div>
+<nav class="pn"><a class="next" href="feature-first.html"><small>التالي ←</small>Feature-first + مثال كامل</a><a class="prev" href="index.html"><small>→ السابق</small>الرئيسية</a></nav></article></main><aside class="toc" aria-label="في هذه الصفحة"><h4>في هذه الصفحة</h4><a class="l2" href="#why">ليه نستخدمها؟</a><a class="l2" href="#layers">الطبقات الثلاث</a><a class="l3" href="#presentation">1) Presentation layer</a><a class="l3" href="#domain">2) Domain layer (القلب)</a><a class="l3" href="#data">3) Data layer</a><a class="l2" href="#rule">الـ Dependency Rule</a><a class="l2" href="#entities">Entity مقابل Model</a><a class="l2" href="#usecases">UseCases</a><a class="l2" href="#repositories">Repositories</a><a class="l2" href="#errors">معالجة الأخطاء: Exception مقابل Failure</a><a class="l2" href="#flow">رحلة طلب كاملة</a><a class="l2" href="#official">مقارنة مع توصية Flutter الرسمية</a></aside></div>
+<script src="vendor/bootstrap.bundle.min.js"></script><script src="assets/search-index.js"></script><script src="assets/app.js"></script></body></html>

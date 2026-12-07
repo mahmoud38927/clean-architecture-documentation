@@ -1,0 +1,337 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Feature-first + مثال كامل | مرجع Flutter Architecture</title><link rel="stylesheet" href="vendor/bootstrap.rtl.min.css"><link rel="stylesheet" href="assets/style.css"><script>try{var t=localStorage.getItem('theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t){document.documentElement.dataset.theme=t;document.documentElement.setAttribute('data-bs-theme',t)}}catch(e){}</script></head><body>
+<header class="top"><button class="menu" id="menu" type="button" data-bs-toggle="offcanvas" data-bs-target="#side" aria-controls="side" aria-label="القائمة">☰</button><a class="brand" href="index.html"><span class="logo">F</span> مرجع Flutter Architecture</a><div class="search"><input id="q" type="search" placeholder="ابحث في المرجع…" autocomplete="off" aria-label="بحث"><div id="results" class="results" hidden></div></div><button id="theme" class="icon" aria-label="تغيير الثيم">◐</button></header>
+<div class="shell"><nav class="side offcanvas-lg offcanvas-start" tabindex="-1" id="side" aria-label="الأقسام"><div class="offcanvas-header d-lg-none"><h5 class="offcanvas-title">الأقسام</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#side" aria-label="إغلاق"></button></div><div class="offcanvas-body flex-column"><a href="index.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>الرئيسية</a><a href="clean-architecture.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17l9 5 9-5" opacity=".5"/></svg></span>Clean Architecture</a><a href="feature-first.html" class="active" aria-current="page"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span>Feature-first + مثال كامل</a><a href="dependency-injection.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6"/><path d="M6 8h12v4a6 6 0 01-12 0z"/><path d="M12 18v4"/></svg></span>Dependency Injection</a><a href="responsive.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="11" rx="2"/><rect x="14" y="9" width="8" height="12" rx="2"/></svg></span>Responsive في Flutter</a><a href="decision-guide.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>دليل القرار: أضع الكود فين؟</a><a href="testing.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span>الاختبار (Testing)</a><a href="sources.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M4 17a3 3 0 013-3h12"/></svg></span>المصادر والمصطلحات</a></div></nav><main><article><h1>Feature-first + مثال feature كاملة</h1>
+<p class="lead">بدل ما تجمّع الملفات حسب النوع (كل الـ models مع بعض، كل الـ pages مع بعض)، بتجمّعها حسب الـ <b>feature</b>. كل feature مجلد مستقل فيه طبقاته.</p>
+
+<h2 id="vs">Layer-first مقابل Feature-first<a class="anchor" href="#vs" aria-label="رابط">#</a></h2>
+<div class="tiles">
+<div class="tile"><div class="tt">Layer-first (✕)</div><div class="tree" style="margin:8px 0 0;font-size:12px">lib/
+  models/
+  repositories/
+  pages/
+  blocs/</div><p>مع كبر المشروع، الـ feature الواحدة موزعة على 4 مجلدات، وصعب تفهم أو تحذف أو تنقل feature.</p></div>
+<div class="tile"><div class="tt">Feature-first (✓)</div><div class="tree" style="margin:8px 0 0;font-size:12px">lib/
+  features/
+    auth/
+    products/
+    cart/
+  core/</div><p>كل feature بتتفتح وتتحذف وتتشارك بين الفريق بشكل مستقل. التعديل بيكون في مكان واحد.</p></div>
+</div>
+<div class="callout"><span class="ttl">لاحظ</span>توصية Flutter الرسمية (Compass app case study) بتدمج الاتنين: كود الـ UI منظم حسب الـ feature، وكود الـ data (repositories/services) منظم حسب النوع لأنه بيتشارك بين features. المرجع ده بيحط الـ data جوه كل feature (أبسط وأشهر)، ولو repository اتشارك بين features أنقله لـ <code>core/</code> أو feature مشتركة.</div>
+
+<h2 id="structure">الهيكل الكامل<a class="anchor" href="#structure" aria-label="رابط">#</a></h2>
+<div class="tree">lib/
+├── main.dart
+├── app.dart                      # MaterialApp + router + theme
+├── core/                         # shared across features
+│   ├── di/
+│   │   ├── injection.dart        # @InjectableInit + configureDependencies
+│   │   ├── injection.config.dart # (generated)
+│   │   └── register_module.dart  # Dio, SharedPreferences ...
+│   ├── error/
+│   │   ├── failures.dart
+│   │   └── exceptions.dart
+│   ├── usecase/usecase.dart
+│   ├── network/                  # interceptors, api_client
+│   ├── router/app_router.dart
+│   ├── theme/
+│   ├── responsive/               # breakpoints + adaptive widgets
+│   └── utils/                    # formatters, extensions
+└── features/
+    ├── auth/
+    │   ├── data/ ...
+    │   ├── domain/ ...
+    │   └── presentation/ ...
+    └── products/                 # <- the example feature
+        ├── data/
+        │   ├── datasources/
+        │   │   ├── product_remote_data_source.dart
+        │   │   └── product_local_data_source.dart
+        │   ├── models/product_model.dart
+        │   └── repositories/product_repository_impl.dart
+        ├── domain/
+        │   ├── entities/product.dart
+        │   ├── repositories/product_repository.dart
+        │   └── usecases/get_products.dart
+        └── presentation/
+            ├── cubit/
+            │   ├── products_cubit.dart
+            │   └── products_state.dart
+            ├── pages/products_page.dart
+            └── widgets/product_tile.dart</div>
+
+<h3 id="rules">قواعد الـ feature-first<a class="anchor" href="#rules" aria-label="رابط">#</a></h3>
+<ul>
+<li>الـ feature <b>ما تعملش import</b> لملفات داخلية من feature تانية. لو محتاج حاجة مشتركة، انقلها لـ <code>core/</code> أو اعمل لها feature مشتركة.</li>
+<li>التواصل بين features يكون عن طريق <b>domain</b> (UseCase / entity مشتركة) أو الـ router، مش عن طريق widgets بعض.</li>
+<li><code>core/</code> مش سلة مهملات: لو الكود بيخدم feature واحدة، مكانه جوه الـ feature.</li>
+<li>الـ DI والـ router هما نقطة التجميع الوحيدة اللي بتعرف كل الـ features.</li>
+</ul>
+
+<h2 id="walkthrough">Walkthrough: feature اسمها products<a class="anchor" href="#walkthrough" aria-label="رابط">#</a></h2>
+<p>هنبني شاشة "قائمة المنتجات" من السيرفر مع cache محلي لو مفيش نت. هنمشي من <b>الداخل للخارج</b>: domain ثم data ثم presentation. (بنستخدم <code>fpdart</code> للـ <code>Either</code>، و <code>flutter_bloc</code> للـ state، و <code>dio</code> للشبكة، و <code>injectable</code> للـ DI.)</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">terminal</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-f">flutter</span> pub add flutter_bloc equatable fpdart dio shared_preferences get_it injectable
+<span class="t-f">flutter</span> pub add --dev injectable_generator build_runner bloc_test mocktail</code></pre></figure>
+
+<h3 id="s1">الخطوة 1: Domain<a class="anchor" href="#s1" aria-label="رابط">#</a></h3>
+<p>الـ Entity والـ Failure والـ Repository interface والـ UseCase اتشرحوا في <a href="clean-architecture.html">صفحة Clean Architecture</a>. نضيف الـ <code>@lazySingleton</code> للـ UseCase علشان الـ DI يعرفه:</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">features/products/domain/usecases/get_products.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">import</span> <span class="t-s">'package:fpdart/fpdart.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'package:injectable/injectable.dart'</span>;
+
+<span class="t-k">import</span> <span class="t-s">'../../../../core/error/failures.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'../../../../core/usecase/usecase.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'../entities/product.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'../repositories/product_repository.dart'</span>;
+
+<span class="t-a">@lazySingleton</span>
+<span class="t-k">class</span> <span class="t-ty">GetProducts</span> <span class="t-k">implements</span> <span class="t-ty">UseCase</span>&lt;<span class="t-ty">List</span>&lt;<span class="t-ty">Product</span>&gt;, <span class="t-ty">NoParams</span>&gt; {
+  <span class="t-k">const</span> <span class="t-ty">GetProducts</span>(<span class="t-k">this</span>._repository);
+  <span class="t-k">final</span> <span class="t-ty">ProductRepository</span> _repository;
+
+  <span class="t-a">@override</span>
+  <span class="t-ty">Future</span>&lt;<span class="t-ty">Either</span>&lt;<span class="t-ty">Failure</span>, <span class="t-ty">List</span>&lt;<span class="t-ty">Product</span>&gt;&gt;&gt; <span class="t-f">call</span>(<span class="t-ty">NoParams</span> params) =&gt;
+      _repository.<span class="t-f">getProducts</span>();
+}</code></pre></figure>
+<div class="callout warn"><span class="ttl">انتبه</span>الـ <code>@lazySingleton</code> بتجي من <code>package:injectable</code>، ودي حزمة Dart خالصة (مش Flutter). لو عايز الـ domain "نقي 100%" ممكن تسجّل الـ UseCases يدوياً في module بدل الـ annotations. معظم الفرق بتقبل annotation الـ injectable في الـ domain.</div>
+
+<h3 id="s2">الخطوة 2: Data، الـ Exceptions والـ DataSources<a class="anchor" href="#s2" aria-label="رابط">#</a></h3>
+<figure class="code" dir="ltr"><figcaption><span class="fname">core/error/exceptions.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">class</span> <span class="t-ty">ServerException</span> <span class="t-k">implements</span> <span class="t-ty">Exception</span> {
+  <span class="t-k">const</span> <span class="t-ty">ServerException</span>([<span class="t-k">this</span>.message]);
+  <span class="t-k">final</span> <span class="t-ty">String</span>? message;
+}
+
+<span class="t-k">class</span> <span class="t-ty">CacheException</span> <span class="t-k">implements</span> <span class="t-ty">Exception</span> {
+  <span class="t-k">const</span> <span class="t-ty">CacheException</span>();
+}</code></pre></figure>
+<figure class="code" dir="ltr"><figcaption><span class="fname">features/products/data/datasources/product_remote_data_source.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">import</span> <span class="t-s">'package:dio/dio.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'package:injectable/injectable.dart'</span>;
+
+<span class="t-k">import</span> <span class="t-s">'../../../../core/error/exceptions.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'../models/product_model.dart'</span>;
+
+<span class="t-k">abstract</span> <span class="t-k">interface</span> <span class="t-k">class</span> <span class="t-ty">ProductRemoteDataSource</span> {
+  <span class="t-c">/// <bdi>بترمي [ServerException] لو الطلب فشل.</bdi></span>
+  <span class="t-ty">Future</span>&lt;<span class="t-ty">List</span>&lt;<span class="t-ty">ProductModel</span>&gt;&gt; <span class="t-f">fetchProducts</span>();
+}
+
+<span class="t-a">@LazySingleton</span>(<span class="t-k">as</span>: <span class="t-ty">ProductRemoteDataSource</span>)
+<span class="t-k">class</span> <span class="t-ty">ProductRemoteDataSourceImpl</span> <span class="t-k">implements</span> <span class="t-ty">ProductRemoteDataSource</span> {
+  <span class="t-ty">ProductRemoteDataSourceImpl</span>(<span class="t-k">this</span>._dio);
+  <span class="t-k">final</span> <span class="t-ty">Dio</span> _dio;
+
+  <span class="t-a">@override</span>
+  <span class="t-ty">Future</span>&lt;<span class="t-ty">List</span>&lt;<span class="t-ty">ProductModel</span>&gt;&gt; <span class="t-f">fetchProducts</span>() <span class="t-k">async</span> {
+    <span class="t-k">try</span> {
+      <span class="t-k">final</span> response = <span class="t-k">await</span> _dio.<span class="t-k">get</span>&lt;<span class="t-ty">List</span>&lt;<span class="t-k">dynamic</span>&gt;&gt;(<span class="t-s">'/products'</span>);
+      <span class="t-k">final</span> data = response.data ?? <span class="t-k">const</span> [];
+      <span class="t-k">return</span> data
+          .<span class="t-f">map</span>((e) =&gt; <span class="t-ty">ProductModel</span>.<span class="t-f">fromJson</span>(e <span class="t-k">as</span> <span class="t-ty">Map</span>&lt;<span class="t-ty">String</span>, <span class="t-k">dynamic</span>&gt;))
+          .<span class="t-f">toList</span>();
+    } <span class="t-k">on</span> <span class="t-ty">DioException</span> <span class="t-k">catch</span> (e) {
+      <span class="t-k">throw</span> <span class="t-ty">ServerException</span>(e.message);
+    }
+  }
+}</code></pre></figure>
+<figure class="code" dir="ltr"><figcaption><span class="fname">features/products/data/datasources/product_local_data_source.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">import</span> <span class="t-s">'dart:convert'</span>;
+
+<span class="t-k">import</span> <span class="t-s">'package:injectable/injectable.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'package:shared_preferences/shared_preferences.dart'</span>;
+
+<span class="t-k">import</span> <span class="t-s">'../../../../core/error/exceptions.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'../models/product_model.dart'</span>;
+
+<span class="t-k">abstract</span> <span class="t-k">interface</span> <span class="t-k">class</span> <span class="t-ty">ProductLocalDataSource</span> {
+  <span class="t-ty">Future</span>&lt;<span class="t-k">void</span>&gt; <span class="t-f">cacheProducts</span>(<span class="t-ty">List</span>&lt;<span class="t-ty">ProductModel</span>&gt; products);
+
+  <span class="t-c">/// <bdi>بترمي [CacheException] لو مفيش داتا محفوظة.</bdi></span>
+  <span class="t-ty">Future</span>&lt;<span class="t-ty">List</span>&lt;<span class="t-ty">ProductModel</span>&gt;&gt; <span class="t-f">getCachedProducts</span>();
+}
+
+<span class="t-k">const</span> _cacheKey = <span class="t-s">'cached_products'</span>;
+
+<span class="t-a">@LazySingleton</span>(<span class="t-k">as</span>: <span class="t-ty">ProductLocalDataSource</span>)
+<span class="t-k">class</span> <span class="t-ty">ProductLocalDataSourceImpl</span> <span class="t-k">implements</span> <span class="t-ty">ProductLocalDataSource</span> {
+  <span class="t-ty">ProductLocalDataSourceImpl</span>(<span class="t-k">this</span>._prefs);
+  <span class="t-k">final</span> <span class="t-ty">SharedPreferences</span> _prefs;
+
+  <span class="t-a">@override</span>
+  <span class="t-ty">Future</span>&lt;<span class="t-k">void</span>&gt; <span class="t-f">cacheProducts</span>(<span class="t-ty">List</span>&lt;<span class="t-ty">ProductModel</span>&gt; products) <span class="t-k">async</span> {
+    <span class="t-k">final</span> json = <span class="t-f">jsonEncode</span>(products.<span class="t-f">map</span>((p) =&gt; p.<span class="t-f">toJson</span>()).<span class="t-f">toList</span>());
+    <span class="t-k">await</span> _prefs.<span class="t-f">setString</span>(_cacheKey, json);
+  }
+
+  <span class="t-a">@override</span>
+  <span class="t-ty">Future</span>&lt;<span class="t-ty">List</span>&lt;<span class="t-ty">ProductModel</span>&gt;&gt; <span class="t-f">getCachedProducts</span>() <span class="t-k">async</span> {
+    <span class="t-k">final</span> json = _prefs.<span class="t-f">getString</span>(_cacheKey);
+    <span class="t-k">if</span> (json == <span class="t-k">null</span>) <span class="t-k">throw</span> <span class="t-k">const</span> <span class="t-ty">CacheException</span>();
+    <span class="t-k">final</span> list = <span class="t-f">jsonDecode</span>(json) <span class="t-k">as</span> <span class="t-ty">List</span>&lt;<span class="t-k">dynamic</span>&gt;;
+    <span class="t-k">return</span> list
+        .<span class="t-f">map</span>((e) =&gt; <span class="t-ty">ProductModel</span>.<span class="t-f">fromJson</span>(e <span class="t-k">as</span> <span class="t-ty">Map</span>&lt;<span class="t-ty">String</span>, <span class="t-k">dynamic</span>&gt;))
+        .<span class="t-f">toList</span>();
+  }
+}</code></pre></figure>
+
+<h3 id="s3">الخطوة 3: Data، الـ Repository implementation<a class="anchor" href="#s3" aria-label="رابط">#</a></h3>
+<p>هنا بنطبّق القرار: "جرّب الشبكة الأول، ولو فشلت ارجع للـ cache". وده كله مخفي عن باقي التطبيق.</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">features/products/data/repositories/product_repository_impl.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">import</span> <span class="t-s">'package:fpdart/fpdart.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'package:injectable/injectable.dart'</span>;
+
+<span class="t-k">import</span> <span class="t-s">'../../../../core/error/exceptions.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'../../../../core/error/failures.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'../../domain/entities/product.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'../../domain/repositories/product_repository.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'../datasources/product_local_data_source.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'../datasources/product_remote_data_source.dart'</span>;
+
+<span class="t-a">@LazySingleton</span>(<span class="t-k">as</span>: <span class="t-ty">ProductRepository</span>)
+<span class="t-k">class</span> <span class="t-ty">ProductRepositoryImpl</span> <span class="t-k">implements</span> <span class="t-ty">ProductRepository</span> {
+  <span class="t-ty">ProductRepositoryImpl</span>(<span class="t-k">this</span>._remote, <span class="t-k">this</span>._local);
+
+  <span class="t-k">final</span> <span class="t-ty">ProductRemoteDataSource</span> _remote;
+  <span class="t-k">final</span> <span class="t-ty">ProductLocalDataSource</span> _local;
+
+  <span class="t-a">@override</span>
+  <span class="t-ty">Future</span>&lt;<span class="t-ty">Either</span>&lt;<span class="t-ty">Failure</span>, <span class="t-ty">List</span>&lt;<span class="t-ty">Product</span>&gt;&gt;&gt; <span class="t-f">getProducts</span>() <span class="t-k">async</span> {
+    <span class="t-k">try</span> {
+      <span class="t-k">final</span> products = <span class="t-k">await</span> _remote.<span class="t-f">fetchProducts</span>();
+      <span class="t-k">await</span> _local.<span class="t-f">cacheProducts</span>(products);
+      <span class="t-k">return</span> <span class="t-ty">Right</span>(products);
+    } <span class="t-k">on</span> <span class="t-ty">ServerException</span> <span class="t-k">catch</span> (e) {
+      <span class="t-c">// <bdi>السيرفر فشل: جرّب الـ cache</bdi></span>
+      <span class="t-k">try</span> {
+        <span class="t-k">return</span> <span class="t-ty">Right</span>(<span class="t-k">await</span> _local.<span class="t-f">getCachedProducts</span>());
+      } <span class="t-k">on</span> <span class="t-ty">CacheException</span> {
+        <span class="t-k">return</span> <span class="t-ty">Left</span>(<span class="t-ty">ServerFailure</span>(e.message ?? <span class="t-s">'حصل خطأ في السيرفر'</span>));
+      }
+    }
+  }
+}</code></pre></figure>
+
+<h3 id="s4">الخطوة 4: Presentation، State و Cubit<a class="anchor" href="#s4" aria-label="رابط">#</a></h3>
+<figure class="code" dir="ltr"><figcaption><span class="fname">features/products/presentation/cubit/products_state.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">import</span> <span class="t-s">'../../domain/entities/product.dart'</span>;
+
+<span class="t-k">sealed</span> <span class="t-k">class</span> <span class="t-ty">ProductsState</span> {
+  <span class="t-k">const</span> <span class="t-ty">ProductsState</span>();
+}
+
+<span class="t-k">final</span> <span class="t-k">class</span> <span class="t-ty">ProductsInitial</span> <span class="t-k">extends</span> <span class="t-ty">ProductsState</span> {
+  <span class="t-k">const</span> <span class="t-ty">ProductsInitial</span>();
+}
+
+<span class="t-k">final</span> <span class="t-k">class</span> <span class="t-ty">ProductsLoading</span> <span class="t-k">extends</span> <span class="t-ty">ProductsState</span> {
+  <span class="t-k">const</span> <span class="t-ty">ProductsLoading</span>();
+}
+
+<span class="t-k">final</span> <span class="t-k">class</span> <span class="t-ty">ProductsLoaded</span> <span class="t-k">extends</span> <span class="t-ty">ProductsState</span> {
+  <span class="t-k">const</span> <span class="t-ty">ProductsLoaded</span>(<span class="t-k">this</span>.products);
+  <span class="t-k">final</span> <span class="t-ty">List</span>&lt;<span class="t-ty">Product</span>&gt; products;
+}
+
+<span class="t-k">final</span> <span class="t-k">class</span> <span class="t-ty">ProductsError</span> <span class="t-k">extends</span> <span class="t-ty">ProductsState</span> {
+  <span class="t-k">const</span> <span class="t-ty">ProductsError</span>(<span class="t-k">this</span>.message);
+  <span class="t-k">final</span> <span class="t-ty">String</span> message;
+}</code></pre></figure>
+<figure class="code" dir="ltr"><figcaption><span class="fname">features/products/presentation/cubit/products_cubit.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">import</span> <span class="t-s">'package:flutter_bloc/flutter_bloc.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'package:injectable/injectable.dart'</span>;
+
+<span class="t-k">import</span> <span class="t-s">'../../../../core/usecase/usecase.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'../../domain/usecases/get_products.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'products_state.dart'</span>;
+
+<span class="t-a">@injectable</span> <span class="t-c">// <bdi>factory: نسخة جديدة لكل شاشة</bdi></span>
+<span class="t-k">class</span> <span class="t-ty">ProductsCubit</span> <span class="t-k">extends</span> <span class="t-ty">Cubit</span>&lt;<span class="t-ty">ProductsState</span>&gt; {
+  <span class="t-ty">ProductsCubit</span>(<span class="t-k">this</span>._getProducts) : <span class="t-k">super</span>(<span class="t-k">const</span> <span class="t-ty">ProductsInitial</span>());
+
+  <span class="t-k">final</span> <span class="t-ty">GetProducts</span> _getProducts;
+
+  <span class="t-ty">Future</span>&lt;<span class="t-k">void</span>&gt; <span class="t-f">load</span>() <span class="t-k">async</span> {
+    <span class="t-f">emit</span>(<span class="t-k">const</span> <span class="t-ty">ProductsLoading</span>());
+    <span class="t-k">final</span> result = <span class="t-k">await</span> <span class="t-f">_getProducts</span>(<span class="t-k">const</span> <span class="t-ty">NoParams</span>());
+    result.<span class="t-f">fold</span>(
+      (failure) =&gt; <span class="t-f">emit</span>(<span class="t-ty">ProductsError</span>(failure.message)),
+      (products) =&gt; <span class="t-f">emit</span>(<span class="t-ty">ProductsLoaded</span>(products)),
+    );
+  }
+}</code></pre></figure>
+<div class="callout"><span class="ttl">ليه الـ Cubit بـ <code>@injectable</code> (factory)؟</span>لأن الـ Cubit بيحمل state خاصة بشاشة معيّنة، ولازم ينتهي (<code>close()</code>) لما الشاشة تتقفل. لو سجلته singleton هيفضل حي بحالته القديمة. الـ <code>BlocProvider(create: ...)</code> بيعمل close تلقائي.</div>
+
+<h3 id="s5">الخطوة 5: Presentation، الـ Page<a class="anchor" href="#s5" aria-label="رابط">#</a></h3>
+<p>لاحظ إن الـ Page بتاخد الـ Cubit من <code>getIt</code> مرة واحدة في <code>BlocProvider.create</code>، وبعدها كل حاجة بتتم عن طريق <code>context</code>.</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">features/products/presentation/pages/products_page.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">import</span> <span class="t-s">'package:flutter/material.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'package:flutter_bloc/flutter_bloc.dart'</span>;
+
+<span class="t-k">import</span> <span class="t-s">'../../../../core/di/injection.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'../cubit/products_cubit.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'../cubit/products_state.dart'</span>;
+
+<span class="t-k">class</span> <span class="t-ty">ProductsPage</span> <span class="t-k">extends</span> <span class="t-ty">StatelessWidget</span> {
+  <span class="t-k">const</span> <span class="t-ty">ProductsPage</span>({<span class="t-k">super</span>.key});
+
+  <span class="t-a">@override</span>
+  <span class="t-ty">Widget</span> <span class="t-f">build</span>(<span class="t-ty">BuildContext</span> context) {
+    <span class="t-k">return</span> <span class="t-ty">BlocProvider</span>(
+      create: (_) =&gt; getIt&lt;<span class="t-ty">ProductsCubit</span>&gt;()..<span class="t-f">load</span>(),
+      child: <span class="t-k">const</span> <span class="t-ty">ProductsView</span>(),
+    );
+  }
+}
+
+<span class="t-k">class</span> <span class="t-ty">ProductsView</span> <span class="t-k">extends</span> <span class="t-ty">StatelessWidget</span> {
+  <span class="t-k">const</span> <span class="t-ty">ProductsView</span>();
+
+  <span class="t-a">@override</span>
+  <span class="t-ty">Widget</span> <span class="t-f">build</span>(<span class="t-ty">BuildContext</span> context) {
+    <span class="t-k">return</span> <span class="t-ty">Scaffold</span>(
+      appBar: <span class="t-ty">AppBar</span>(title: <span class="t-k">const</span> <span class="t-ty">Text</span>(<span class="t-s">'المنتجات'</span>)),
+      body: <span class="t-ty">BlocBuilder</span>&lt;<span class="t-ty">ProductsCubit</span>, <span class="t-ty">ProductsState</span>&gt;(
+        builder: (context, state) =&gt; <span class="t-k">switch</span> (state) {
+          <span class="t-ty">ProductsInitial</span>() || <span class="t-ty">ProductsLoading</span>() =&gt;
+            <span class="t-k">const</span> <span class="t-ty">Center</span>(child: <span class="t-ty">CircularProgressIndicator</span>()),
+          <span class="t-ty">ProductsError</span>(:<span class="t-k">final</span> message) =&gt; <span class="t-ty">Center</span>(
+              child: <span class="t-ty">Column</span>(
+                mainAxisSize: <span class="t-ty">MainAxisSize</span>.min,
+                children: [
+                  <span class="t-ty">Text</span>(message),
+                  <span class="t-k">const</span> <span class="t-ty">SizedBox</span>(height: <span class="t-n">12</span>),
+                  <span class="t-ty">FilledButton</span>(
+                    onPressed: () =&gt; context.read&lt;<span class="t-ty">ProductsCubit</span>&gt;().<span class="t-f">load</span>(),
+                    child: <span class="t-k">const</span> <span class="t-ty">Text</span>(<span class="t-s">'إعادة المحاولة'</span>),
+                  ),
+                ],
+              ),
+            ),
+          <span class="t-ty">ProductsLoaded</span>(:<span class="t-k">final</span> products) =&gt; <span class="t-ty">ListView</span>.<span class="t-f">builder</span>(
+              itemCount: products.length,
+              itemBuilder: (_, i) =&gt; <span class="t-ty">ListTile</span>(
+                title: <span class="t-ty">Text</span>(products[i].name),
+                subtitle: <span class="t-ty">Text</span>(<span class="t-s">'${products[i].price} EGP'</span>),
+              ),
+            ),
+        },
+      ),
+    );
+  }
+}</code></pre></figure>
+<p>الـ <code>switch</code> expression مع الـ sealed class بيضمن إنك غطيت كل الحالات. لو ضفت حالة جديدة للـ state والـ UI مش بتتعامل معاها، الـ compiler هيوقفك.</p>
+
+<h3 id="s6">الخطوة 6: ركّب كل ده<a class="anchor" href="#s6" aria-label="رابط">#</a></h3>
+<p>سجّل الـ third-party (Dio, SharedPreferences) في module، وشغّل الـ generator. التفاصيل في <a href="dependency-injection.html">صفحة الـ DI</a>:</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">terminal</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-f">dart</span> run build_runner build --delete-conflicting-outputs</code></pre></figure>
+<figure class="code" dir="ltr"><figcaption><span class="fname">main.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-ty">Future</span>&lt;<span class="t-k">void</span>&gt; <span class="t-f">main</span>() <span class="t-k">async</span> {
+  <span class="t-ty">WidgetsFlutterBinding</span>.<span class="t-f">ensureInitialized</span>();
+  <span class="t-k">await</span> <span class="t-f">configureDependencies</span>(); <span class="t-c">// <bdi>لازم await لأن فيه @preResolve</bdi></span>
+  <span class="t-f">runApp</span>(<span class="t-k">const</span> <span class="t-ty">App</span>());
+}</code></pre></figure>
+
+<h2 id="checklist">Checklist لأي feature جديدة<a class="anchor" href="#checklist" aria-label="رابط">#</a></h2>
+<ol class="steps">
+<li>اعمل المجلدات <code>data / domain / presentation</code>.</li>
+<li><b>Domain:</b> Entity، Failure (لو جديد)، Repository interface، UseCase.</li>
+<li><b>Data:</b> Model، DataSource (remote/local)، RepositoryImpl.</li>
+<li><b>Presentation:</b> State، Cubit، Page، Widgets.</li>
+<li>سجّل الـ DI (annotations)، وشغّل build_runner.</li>
+<li>أضف الـ route.</li>
+<li>اكتب unit test للـ UseCase والـ Repository والـ Cubit (شوف <a href="testing.html">الاختبار</a>).</li>
+</ol>
+<nav class="pn"><a class="next" href="dependency-injection.html"><small>التالي ←</small>Dependency Injection</a><a class="prev" href="clean-architecture.html"><small>→ السابق</small>Clean Architecture</a></nav></article></main><aside class="toc" aria-label="في هذه الصفحة"><h4>في هذه الصفحة</h4><a class="l2" href="#vs">Layer-first مقابل Feature-first</a><a class="l2" href="#structure">الهيكل الكامل</a><a class="l3" href="#rules">قواعد الـ feature-first</a><a class="l2" href="#walkthrough">Walkthrough: feature اسمها products</a><a class="l3" href="#s1">الخطوة 1: Domain</a><a class="l3" href="#s2">الخطوة 2: Data، الـ Exceptions والـ DataSources</a><a class="l3" href="#s3">الخطوة 3: Data، الـ Repository implementation</a><a class="l3" href="#s4">الخطوة 4: Presentation، State و Cubit</a><a class="l3" href="#s5">الخطوة 5: Presentation، الـ Page</a><a class="l3" href="#s6">الخطوة 6: ركّب كل ده</a><a class="l2" href="#checklist">Checklist لأي feature جديدة</a></aside></div>
+<script src="vendor/bootstrap.bundle.min.js"></script><script src="assets/search-index.js"></script><script src="assets/app.js"></script></body></html>

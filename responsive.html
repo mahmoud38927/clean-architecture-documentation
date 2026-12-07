@@ -1,0 +1,346 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Responsive في Flutter | مرجع Flutter Architecture</title><link rel="stylesheet" href="vendor/bootstrap.rtl.min.css"><link rel="stylesheet" href="assets/style.css"><script>try{var t=localStorage.getItem('theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t){document.documentElement.dataset.theme=t;document.documentElement.setAttribute('data-bs-theme',t)}}catch(e){}</script></head><body>
+<header class="top"><button class="menu" id="menu" type="button" data-bs-toggle="offcanvas" data-bs-target="#side" aria-controls="side" aria-label="القائمة">☰</button><a class="brand" href="index.html"><span class="logo">F</span> مرجع Flutter Architecture</a><div class="search"><input id="q" type="search" placeholder="ابحث في المرجع…" autocomplete="off" aria-label="بحث"><div id="results" class="results" hidden></div></div><button id="theme" class="icon" aria-label="تغيير الثيم">◐</button></header>
+<div class="shell"><nav class="side offcanvas-lg offcanvas-start" tabindex="-1" id="side" aria-label="الأقسام"><div class="offcanvas-header d-lg-none"><h5 class="offcanvas-title">الأقسام</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#side" aria-label="إغلاق"></button></div><div class="offcanvas-body flex-column"><a href="index.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>الرئيسية</a><a href="clean-architecture.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17l9 5 9-5" opacity=".5"/></svg></span>Clean Architecture</a><a href="feature-first.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span>Feature-first + مثال كامل</a><a href="dependency-injection.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6"/><path d="M6 8h12v4a6 6 0 01-12 0z"/><path d="M12 18v4"/></svg></span>Dependency Injection</a><a href="responsive.html" class="active" aria-current="page"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="11" rx="2"/><rect x="14" y="9" width="8" height="12" rx="2"/></svg></span>Responsive في Flutter</a><a href="decision-guide.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>دليل القرار: أضع الكود فين؟</a><a href="testing.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span>الاختبار (Testing)</a><a href="sources.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M4 17a3 3 0 013-3h12"/></svg></span>المصادر والمصطلحات</a></div></nav><main><article><h1>Responsive & Adaptive في Flutter</h1>
+<p class="lead">Responsive = تظبط الـ UI عشان تناسب المساحة المتاحة. Adaptive = تختار layout وطريقة تفاعل مناسبة للمساحة والـ input. التطبيق الجيد بيعمل الاتنين. (تعريف توثيق Flutter الرسمي.)</p>
+
+<h2 id="mindset">العقلية الصح<a class="anchor" href="#mindset" aria-label="رابط">#</a></h2>
+<ul>
+<li><b>قيس المساحة المتاحة للتطبيق، مش نوع الجهاز.</b> التطبيق ممكن يشتغل في split-screen أو نافذة صغيرة على شاشة كبيرة، أو على web و desktop.</li>
+<li><b>ما تقفلش الـ orientation</b> (<code>setPreferredOrientations</code>) علشان "تسهّل" الـ layout. ده بيعمل letterboxing على الشاشات الكبيرة والـ foldables.</li>
+<li>ابني الـ widgets <b>مرنة</b> (flexible)، وفي نقاط محددة (breakpoints) غيّر الـ layout.</li>
+</ul>
+<div class="callout"><span class="ttl">3 خطوات من توثيق Flutter</span><ol style="margin:.3em 0"><li><b>Abstract:</b> افصل الداتا المشتركة في widgets قابلة لإعادة الاستخدام.</li><li><b>Measure:</b> اعرف المساحة (MediaQuery / LayoutBuilder).</li><li><b>Branch:</b> اختار الـ layout حسب الـ breakpoints.</li></ol></div>
+
+<h2 id="measure">1) القياس: MediaQuery مقابل LayoutBuilder<a class="anchor" href="#measure" aria-label="رابط">#</a></h2>
+<table><thead><tr><th></th><th><code>MediaQuery.sizeOf(context)</code></th><th><code>LayoutBuilder</code></th></tr></thead><tbody>
+<tr><td>بيرجّع</td><td>حجم <b>نافذة التطبيق كلها</b></td><td><b>constraints</b> الـ parent لهذا الـ widget تحديداً</td></tr>
+<tr><td>استخدمه لـ</td><td>قرارات على مستوى الشاشة (navigation bar ولا rail)</td><td>widgets قابلة لإعادة الاستخدام (card بتغير شكلها حسب المساحة اللي اتدّت لها)</td></tr>
+<tr><td>Rebuild</td><td>لما حجم النافذة يتغير فقط (مع <code>sizeOf</code>)</td><td>لما الـ constraints تتغير</td></tr>
+</tbody></table>
+<div class="callout warn"><span class="ttl">استخدم <code>sizeOf</code> مش <code>of</code></span>توثيق Flutter بيشرح إن <code>MediaQuery.sizeOf(context)</code> أفضل أداءً من <code>MediaQuery.of(context).size</code>، لأنه بيعمل rebuild عند تغيّر الـ size فقط، مش عند أي تغيير في الـ MediaQuery (زي لوحة المفاتيح). كمان فيه <code>paddingOf</code> و <code>orientationOf</code> و <code>textScalerOf</code> و <code>viewInsetsOf</code>.</div>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-c">// <bdi>مساحة الشاشة كلها</bdi></span>
+<span class="t-k">final</span> width = <span class="t-ty">MediaQuery</span>.<span class="t-f">sizeOf</span>(context).width;
+
+<span class="t-c">// <bdi>مساحة متاحة لهذا الـ widget</bdi></span>
+<span class="t-ty">LayoutBuilder</span>(
+  builder: (context, constraints) {
+    <span class="t-k">final</span> isWide = constraints.maxWidth &gt;= <span class="t-n">600</span>;
+    <span class="t-k">return</span> isWide ? <span class="t-k">const</span> <span class="t-ty">WideCard</span>() : <span class="t-k">const</span> <span class="t-ty">CompactCard</span>();
+  },
+);</code></pre></figure>
+
+<h2 id="breakpoints">2) الـ Breakpoints<a class="anchor" href="#breakpoints" aria-label="رابط">#</a></h2>
+<p>Material 3 بيحدد window size classes (الأرقام بوحدة dp / logical pixels):</p>
+<table><thead><tr><th>الفئة</th><th>العرض</th><th>أمثلة</th><th>Navigation المناسب</th></tr></thead><tbody>
+<tr><td>Compact</td><td>أقل من 600</td><td>موبايل portrait</td><td><code>NavigationBar</code> (أسفل)</td></tr>
+<tr><td>Medium</td><td>600 – 839</td><td>موبايل landscape، tablet صغير</td><td><code>NavigationRail</code></td></tr>
+<tr><td>Expanded</td><td>840 – 1199</td><td>tablet، نافذة desktop صغيرة</td><td>Rail موسّع أو Drawer دائم</td></tr>
+<tr><td>Large</td><td>1200 – 1599</td><td>desktop</td><td>Drawer دائم</td></tr>
+<tr><td>Extra-large</td><td>1600+</td><td>شاشات كبيرة جداً</td><td>Drawer + محتوى بعرض أقصى</td></tr>
+</tbody></table>
+<p>توثيق Flutter نفسه بيذكر مثال 600 (bottom nav تحتها، rail فوقها). ابدأ بـ 600 و 840 و 1200، وعدّل لو التصميم محتاج.</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">core/responsive/breakpoints.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">enum</span> <span class="t-ty">ScreenSize</span> { compact, medium, expanded, large }
+
+<span class="t-k">abstract</span> <span class="t-k">final</span> <span class="t-k">class</span> <span class="t-ty">Breakpoints</span> {
+  <span class="t-k">static</span> <span class="t-k">const</span> <span class="t-ty">double</span> medium = <span class="t-n">600</span>;
+  <span class="t-k">static</span> <span class="t-k">const</span> <span class="t-ty">double</span> expanded = <span class="t-n">840</span>;
+  <span class="t-k">static</span> <span class="t-k">const</span> <span class="t-ty">double</span> large = <span class="t-n">1200</span>;
+
+  <span class="t-k">static</span> <span class="t-ty">ScreenSize</span> <span class="t-f">fromWidth</span>(<span class="t-ty">double</span> width) {
+    <span class="t-k">if</span> (width &lt; medium) <span class="t-k">return</span> <span class="t-ty">ScreenSize</span>.compact;
+    <span class="t-k">if</span> (width &lt; expanded) <span class="t-k">return</span> <span class="t-ty">ScreenSize</span>.medium;
+    <span class="t-k">if</span> (width &lt; large) <span class="t-k">return</span> <span class="t-ty">ScreenSize</span>.expanded;
+    <span class="t-k">return</span> <span class="t-ty">ScreenSize</span>.large;
+  }
+}
+
+<span class="t-k">extension</span> <span class="t-ty">ResponsiveContext</span> <span class="t-k">on</span> <span class="t-ty">BuildContext</span> {
+  <span class="t-ty">ScreenSize</span> <span class="t-k">get</span> screenSize =&gt;
+      <span class="t-ty">Breakpoints</span>.<span class="t-f">fromWidth</span>(<span class="t-ty">MediaQuery</span>.<span class="t-f">sizeOf</span>(<span class="t-k">this</span>).width);
+
+  <span class="t-ty">bool</span> <span class="t-k">get</span> isCompact =&gt; screenSize == <span class="t-ty">ScreenSize</span>.compact;
+  <span class="t-ty">bool</span> <span class="t-k">get</span> isMediumUp =&gt; screenSize.index &gt;= <span class="t-ty">ScreenSize</span>.medium.index;
+  <span class="t-ty">bool</span> <span class="t-k">get</span> isExpandedUp =&gt; screenSize.index &gt;= <span class="t-ty">ScreenSize</span>.expanded.index;
+}</code></pre></figure>
+<p>دلوقتي في أي widget: <code>if (context.isCompact) ...</code> بدل أرقام سحرية متناثرة.</p>
+
+<h2 id="builder">3) Widget مساعد: ResponsiveBuilder<a class="anchor" href="#builder" aria-label="رابط">#</a></h2>
+<p>بيخلي الـ layout الواحد يتغير حسب مساحة الـ parent (بـ LayoutBuilder)، مش حسب الشاشة:</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">core/responsive/responsive_builder.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">class</span> <span class="t-ty">ResponsiveBuilder</span> <span class="t-k">extends</span> <span class="t-ty">StatelessWidget</span> {
+  <span class="t-k">const</span> <span class="t-ty">ResponsiveBuilder</span>({
+    <span class="t-k">super</span>.key,
+    <span class="t-k">required</span> <span class="t-k">this</span>.compact,
+    <span class="t-k">this</span>.medium,
+    <span class="t-k">this</span>.expanded,
+  });
+
+  <span class="t-k">final</span> <span class="t-ty">WidgetBuilder</span> compact;
+  <span class="t-k">final</span> <span class="t-ty">WidgetBuilder</span>? medium;
+  <span class="t-k">final</span> <span class="t-ty">WidgetBuilder</span>? expanded;
+
+  <span class="t-a">@override</span>
+  <span class="t-ty">Widget</span> <span class="t-f">build</span>(<span class="t-ty">BuildContext</span> context) {
+    <span class="t-k">return</span> <span class="t-ty">LayoutBuilder</span>(
+      builder: (context, constraints) {
+        <span class="t-k">final</span> size = <span class="t-ty">Breakpoints</span>.<span class="t-f">fromWidth</span>(constraints.maxWidth);
+        <span class="t-k">return</span> <span class="t-k">switch</span> (size) {
+          <span class="t-ty">ScreenSize</span>.compact =&gt; <span class="t-f">compact</span>(context),
+          <span class="t-ty">ScreenSize</span>.medium =&gt; (medium ?? compact)(context),
+          <span class="t-ty">ScreenSize</span>.expanded ||
+          <span class="t-ty">ScreenSize</span>.large =&gt; (expanded ?? medium ?? compact)(context),
+        };
+      },
+    );
+  }
+}</code></pre></figure>
+<figure class="code" dir="ltr"><figcaption><span class="fname">الاستخدام</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-ty">ResponsiveBuilder</span>(
+  compact: (_) =&gt; <span class="t-k">const</span> <span class="t-ty">ProductsList</span>(),
+  expanded: (_) =&gt; <span class="t-k">const</span> <span class="t-ty">Row</span>(
+    children: [
+      <span class="t-ty">Expanded</span>(flex: <span class="t-n">2</span>, child: <span class="t-ty">ProductsList</span>()),
+      <span class="t-ty">Expanded</span>(flex: <span class="t-n">3</span>, child: <span class="t-ty">ProductDetails</span>()),
+    ],
+  ),
+);</code></pre></figure>
+
+<h2 id="flexible">4) Widgets مرنة: الأساسيات<a class="anchor" href="#flexible" aria-label="رابط">#</a></h2>
+<table><thead><tr><th>الـ Widget</th><th>بتستخدمه لـ</th></tr></thead><tbody>
+<tr><td><code>Expanded</code> / <code>Flexible</code></td><td>توزيع المساحة جوه Row/Column. <code>Expanded</code> بتملأ، <code>Flexible</code> بتاخد اللي تحتاجه بحد أقصى.</td></tr>
+<tr><td><code>Wrap</code></td><td>عناصر تنزل سطر جديد لو المساحة خلصت (tags, chips, buttons)</td></tr>
+<tr><td><code>ConstrainedBox</code> / <code>maxWidth</code></td><td>حد أقصى لعرض المحتوى على الشاشات الكبيرة (قراءة مريحة)</td></tr>
+<tr><td><code>FractionallySizedBox</code></td><td>نسبة من المساحة المتاحة (مثلاً 80% عرض)</td></tr>
+<tr><td><code>AspectRatio</code></td><td>تثبيت نسبة العرض للارتفاع (صور، فيديو)</td></tr>
+<tr><td><code>FittedBox</code></td><td>تصغير child ليناسب المساحة (عنوان طويل، رقم كبير)</td></tr>
+<tr><td><code>GridView</code> مع <code>MaxCrossAxisExtent</code></td><td>عدد أعمدة يتغير تلقائياً حسب العرض</td></tr>
+<tr><td><code>SingleChildScrollView</code> / <code>ListView</code></td><td>تفادي الـ overflow لما المحتوى أطول من الشاشة</td></tr>
+<tr><td><code>SafeArea</code></td><td>تجنب الـ notch وحواف الشاشة وأشرطة النظام</td></tr>
+<tr><td><code>OrientationBuilder</code></td><td>تغيير بسيط بين portrait و landscape (بس الأفضل الاعتماد على العرض)</td></tr>
+</tbody></table>
+<h3 id="grid">Grid يتأقلم تلقائياً<a class="anchor" href="#grid" aria-label="رابط">#</a></h3>
+<p><code>SliverGridDelegateWithMaxCrossAxisExtent</code> هي أبسط طريقة لـ responsive grid: بتحدد أقصى عرض للخلية، والـ Flutter بيحسب عدد الأعمدة:</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-ty">GridView</span>.<span class="t-f">builder</span>(
+  padding: <span class="t-k">const</span> <span class="t-ty">EdgeInsets</span>.<span class="t-f">all</span>(<span class="t-n">16</span>),
+  gridDelegate: <span class="t-k">const</span> <span class="t-ty">SliverGridDelegateWithMaxCrossAxisExtent</span>(
+    maxCrossAxisExtent: <span class="t-n">240</span>, <span class="t-c">// <bdi>كل خلية بحد أقصى 240 عرض</bdi></span>
+    mainAxisSpacing: <span class="t-n">12</span>,
+    crossAxisSpacing: <span class="t-n">12</span>,
+    childAspectRatio: <span class="t-n">0.8</span>,
+  ),
+  itemCount: products.length,
+  itemBuilder: (_, i) =&gt; <span class="t-ty">ProductCard</span>(product: products[i]),
+);</code></pre></figure>
+<h3 id="maxwidth">محتوى بعرض أقصى<a class="anchor" href="#maxwidth" aria-label="رابط">#</a></h3>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">class</span> <span class="t-ty">PageContainer</span> <span class="t-k">extends</span> <span class="t-ty">StatelessWidget</span> {
+  <span class="t-k">const</span> <span class="t-ty">PageContainer</span>({<span class="t-k">super</span>.key, <span class="t-k">required</span> <span class="t-k">this</span>.child, <span class="t-k">this</span>.maxWidth = <span class="t-n">1100</span>});
+  <span class="t-k">final</span> <span class="t-ty">Widget</span> child;
+  <span class="t-k">final</span> <span class="t-ty">double</span> maxWidth;
+
+  <span class="t-a">@override</span>
+  <span class="t-ty">Widget</span> <span class="t-f">build</span>(<span class="t-ty">BuildContext</span> context) {
+    <span class="t-k">return</span> <span class="t-ty">Align</span>(
+      alignment: <span class="t-ty">Alignment</span>.topCenter,
+      child: <span class="t-ty">ConstrainedBox</span>(
+        constraints: <span class="t-ty">BoxConstraints</span>(maxWidth: maxWidth),
+        child: <span class="t-ty">Padding</span>(
+          padding: <span class="t-k">const</span> <span class="t-ty">EdgeInsets</span>.<span class="t-f">symmetric</span>(horizontal: <span class="t-n">16</span>),
+          child: child,
+        ),
+      ),
+    );
+  }
+}</code></pre></figure>
+<h3 id="overflow">تجنب الـ overflow الأصفر والأسود<a class="anchor" href="#overflow" aria-label="رابط">#</a></h3>
+<div class="callout bad"><span class="ttl">مشاكل شائعة وحلولها</span><ul style="margin:.3em 0">
+<li><b>Text جوه Row بيعمل overflow:</b> غلّفه بـ <code>Expanded</code> أو <code>Flexible</code>، وحط <code>overflow: TextOverflow.ellipsis</code>.</li>
+<li><b>Column داخل Column / ListView داخل Column:</b> "unbounded height". غلّف الـ ListView بـ <code>Expanded</code>.</li>
+<li><b>الكيبورد بيغطي الحقول:</b> الـ Scaffold بيتعامل معاه، وحط الـ form في <code>SingleChildScrollView</code>.</li>
+<li><b>أحجام ثابتة:</b> ابعد عن <code>width: 350</code>، استخدم constraints أو نسب.</li>
+</ul></div>
+
+<h2 id="navigation">5) Adaptive Navigation (أهم مثال عملي)<a class="anchor" href="#navigation" aria-label="رابط">#</a></h2>
+<p>نفس الأقسام، بس الشكل بيتغير: bottom bar للموبايل، rail للمتوسط، rail موسّع للكبير:</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">core/responsive/adaptive_shell.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">class</span> <span class="t-ty">AdaptiveShell</span> <span class="t-k">extends</span> <span class="t-ty">StatelessWidget</span> {
+  <span class="t-k">const</span> <span class="t-ty">AdaptiveShell</span>({
+    <span class="t-k">super</span>.key,
+    <span class="t-k">required</span> <span class="t-k">this</span>.selectedIndex,
+    <span class="t-k">required</span> <span class="t-k">this</span>.onSelected,
+    <span class="t-k">required</span> <span class="t-k">this</span>.body,
+  });
+
+  <span class="t-k">final</span> <span class="t-ty">int</span> selectedIndex;
+  <span class="t-k">final</span> <span class="t-ty">ValueChanged</span>&lt;<span class="t-ty">int</span>&gt; onSelected;
+  <span class="t-k">final</span> <span class="t-ty">Widget</span> body;
+
+  <span class="t-k">static</span> <span class="t-k">const</span> _items = [
+    (icon: <span class="t-ty">Icons</span>.storefront_outlined, label: <span class="t-s">'المنتجات'</span>),
+    (icon: <span class="t-ty">Icons</span>.shopping_cart_outlined, label: <span class="t-s">'السلة'</span>),
+    (icon: <span class="t-ty">Icons</span>.person_outline, label: <span class="t-s">'حسابي'</span>),
+  ];
+
+  <span class="t-a">@override</span>
+  <span class="t-ty">Widget</span> <span class="t-f">build</span>(<span class="t-ty">BuildContext</span> context) {
+    <span class="t-k">final</span> size = context.screenSize;
+    <span class="t-k">final</span> compact = size == <span class="t-ty">ScreenSize</span>.compact;
+    <span class="t-k">final</span> extended = size.index &gt;= <span class="t-ty">ScreenSize</span>.expanded.index;
+
+    <span class="t-k">return</span> <span class="t-ty">Scaffold</span>(
+      body: <span class="t-ty">SafeArea</span>(
+        child: <span class="t-ty">Row</span>(
+          children: [
+            <span class="t-k">if</span> (!compact)
+              <span class="t-ty">NavigationRail</span>(
+                selectedIndex: selectedIndex,
+                onDestinationSelected: onSelected,
+                extended: extended,
+                <span class="t-c">// <bdi>لما extended = true لازم تبقى none</bdi></span>
+                labelType: extended
+                    ? <span class="t-ty">NavigationRailLabelType</span>.none
+                    : <span class="t-ty">NavigationRailLabelType</span>.all,
+                destinations: [
+                  <span class="t-k">for</span> (<span class="t-k">final</span> i <span class="t-k">in</span> _items)
+                    <span class="t-ty">NavigationRailDestination</span>(
+                      icon: <span class="t-ty">Icon</span>(i.icon),
+                      label: <span class="t-ty">Text</span>(i.label),
+                    ),
+                ],
+              ),
+            <span class="t-ty">Expanded</span>(child: body),
+          ],
+        ),
+      ),
+      bottomNavigationBar: compact
+          ? <span class="t-ty">NavigationBar</span>(
+              selectedIndex: selectedIndex,
+              onDestinationSelected: onSelected,
+              destinations: [
+                <span class="t-k">for</span> (<span class="t-k">final</span> i <span class="t-k">in</span> _items)
+                  <span class="t-ty">NavigationDestination</span>(icon: <span class="t-ty">Icon</span>(i.icon), label: i.label),
+              ],
+            )
+          : <span class="t-k">null</span>,
+    );
+  }
+}</code></pre></figure>
+<div class="callout"><span class="ttl">في RTL</span>الـ <code>Row</code> بيعكس ترتيب أولاده تلقائياً مع <code>Directionality</code> = rtl، فالـ rail هيظهر على اليمين في العربي بدون أي كود إضافي.</div>
+
+<h3 id="masterdetail">List-detail (master-detail)<a class="anchor" href="#masterdetail" aria-label="رابط">#</a></h3>
+<p>على الموبايل: القايمة بتفتح شاشة تفاصيل. على الشاشة الكبيرة: الاتنين جنب بعض.</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">class</span> <span class="t-ty">ProductsMasterDetail</span> <span class="t-k">extends</span> <span class="t-ty">StatefulWidget</span> {
+  <span class="t-k">const</span> <span class="t-ty">ProductsMasterDetail</span>({<span class="t-k">super</span>.key});
+
+  <span class="t-a">@override</span>
+  <span class="t-ty">State</span>&lt;<span class="t-ty">ProductsMasterDetail</span>&gt; <span class="t-f">createState</span>() =&gt; <span class="t-f">_ProductsMasterDetailState</span>();
+}
+
+<span class="t-k">class</span> _ProductsMasterDetailState <span class="t-k">extends</span> <span class="t-ty">State</span>&lt;<span class="t-ty">ProductsMasterDetail</span>&gt; {
+  <span class="t-ty">Product</span>? _selected;
+
+  <span class="t-a">@override</span>
+  <span class="t-ty">Widget</span> <span class="t-f">build</span>(<span class="t-ty">BuildContext</span> context) {
+    <span class="t-k">final</span> wide = context.isExpandedUp;
+
+    <span class="t-k">final</span> list = <span class="t-ty">ProductsList</span>(
+      selected: _selected,
+      onTap: (p) {
+        <span class="t-k">if</span> (wide) {
+          <span class="t-f">setState</span>(() =&gt; _selected = p);
+        } <span class="t-k">else</span> {
+          <span class="t-ty">Navigator</span>.<span class="t-f">of</span>(context).<span class="t-f">push</span>(
+            <span class="t-ty">MaterialPageRoute</span>&lt;<span class="t-k">void</span>&gt;(builder: (_) =&gt; <span class="t-ty">ProductDetails</span>(product: p)),
+          );
+        }
+      },
+    );
+
+    <span class="t-k">if</span> (!wide) <span class="t-k">return</span> list;
+    <span class="t-k">return</span> <span class="t-ty">Row</span>(
+      children: [
+        <span class="t-ty">SizedBox</span>(width: <span class="t-n">340</span>, child: list),
+        <span class="t-k">const</span> <span class="t-ty">VerticalDivider</span>(width: <span class="t-n">1</span>),
+        <span class="t-ty">Expanded</span>(
+          child: _selected == <span class="t-k">null</span>
+              ? <span class="t-k">const</span> <span class="t-ty">Center</span>(child: <span class="t-ty">Text</span>(<span class="t-s">'اختار منتج'</span>))
+              : <span class="t-ty">ProductDetails</span>(product: _selected!),
+        ),
+      ],
+    );
+  }
+}</code></pre></figure>
+
+<h2 id="text">6) النصوص والـ Accessibility<a class="anchor" href="#text" aria-label="رابط">#</a></h2>
+<ul>
+<li>المستخدم ممكن يكبّر الخط من إعدادات النظام. اختبر بـ <code>MediaQuery.textScalerOf(context)</code>، وما تثبّتش ارتفاعات حاويات النصوص.</li>
+<li>مساحة اللمس الدنيا <b>48×48 dp</b>.</li>
+<li>استخدم <code>Theme.of(context).textTheme</code> بدل أحجام خط حرفية.</li>
+</ul>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-c">// <bdi>مثال: تحديد أقصى تكبير للخط في مكان حساس (استخدمه بحذر!)</bdi></span>
+<span class="t-ty">MediaQuery</span>.<span class="t-f">withClampedTextScaling</span>(
+  maxScaleFactor: <span class="t-n">1.4</span>,
+  child: <span class="t-k">const</span> <span class="t-ty">PriceBadge</span>(),
+);</code></pre></figure>
+
+<h2 id="rtl">7) دعم العربي و RTL<a class="anchor" href="#rtl" aria-label="رابط">#</a></h2>
+<p>الـ Flutter بيدعم RTL تلقائياً مع الـ localization. الأمور اللي لازم تنتبه لها:</p>
+<table><thead><tr><th>بدل</th><th>استخدم</th></tr></thead><tbody>
+<tr><td><code>EdgeInsets.only(left: 8)</code></td><td><code>EdgeInsetsDirectional.only(start: 8)</code></td></tr>
+<tr><td><code>Alignment.centerLeft</code></td><td><code>AlignmentDirectional.centerStart</code></td></tr>
+<tr><td><code>Positioned(left: 0)</code></td><td><code>PositionedDirectional(start: 0)</code></td></tr>
+<tr><td><code>TextAlign.left</code></td><td><code>TextAlign.start</code></td></tr>
+<tr><td>أيقونة سهم "رجوع" ثابتة</td><td><code>BackButton</code> (بتنعكس تلقائياً)، أو <code>Icon(Icons.arrow_back)</code> مع <code>matchTextDirection</code> لو الأيقونة ليها دعم</td></tr>
+</tbody></table>
+<figure class="code" dir="ltr"><figcaption><span class="fname">main.dart / app.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-ty">MaterialApp</span>(
+  locale: <span class="t-k">const</span> <span class="t-ty">Locale</span>(<span class="t-s">'ar'</span>),
+  supportedLocales: <span class="t-k">const</span> [<span class="t-ty">Locale</span>(<span class="t-s">'ar'</span>), <span class="t-ty">Locale</span>(<span class="t-s">'en'</span>)],
+  localizationsDelegates: <span class="t-k">const</span> [
+    <span class="t-ty">GlobalMaterialLocalizations</span>.delegate,
+    <span class="t-ty">GlobalWidgetsLocalizations</span>.delegate,
+    <span class="t-ty">GlobalCupertinoLocalizations</span>.delegate,
+  ],
+  <span class="t-c">// ...</span>
+);</code></pre></figure>
+<p>(الـ delegates بتيجي من <code>flutter_localizations</code> اللي بتضيفها في pubspec كـ <code>sdk: flutter</code>.) وللـ widgets اللي لازم تفضل LTR (كود، رقم تليفون) غلّفها بـ <code>Directionality(textDirection: TextDirection.ltr, ...)</code>.</p>
+
+<h2 id="packages">8) الحزم: responsive_framework وغيرها<a class="anchor" href="#packages" aria-label="رابط">#</a></h2>
+<p>مش ضروري تستخدم حزمة. الـ extension و LayoutBuilder اللي فوق كفاية لأغلب التطبيقات. الحزم مفيدة لو عايز تحكم مركزي أو auto-scaling.</p>
+<h3 id="rf">responsive_framework<a class="anchor" href="#rf" aria-label="رابط">#</a></h3>
+<p>(آخر إصدار وقت إعداد المرجع: 1.5.1 على pub.dev.) بتعرّف breakpoints بأسماء مرة واحدة في الـ <code>MaterialApp</code>، وبعدها تسأل عنها في أي مكان:</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">app.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">import</span> <span class="t-s">'package:responsive_framework/responsive_framework.dart'</span>;
+
+<span class="t-ty">MaterialApp</span>(
+  builder: (context, child) =&gt; <span class="t-ty">ResponsiveBreakpoints</span>.<span class="t-f">builder</span>(
+    child: child!,
+    breakpoints: <span class="t-k">const</span> [
+      <span class="t-ty">Breakpoint</span>(start: <span class="t-n">0</span>, end: <span class="t-n">450</span>, name: <span class="t-ty">MOBILE</span>),
+      <span class="t-ty">Breakpoint</span>(start: <span class="t-n">451</span>, end: <span class="t-n">800</span>, name: <span class="t-ty">TABLET</span>),
+      <span class="t-ty">Breakpoint</span>(start: <span class="t-n">801</span>, end: <span class="t-n">1920</span>, name: <span class="t-ty">DESKTOP</span>),
+      <span class="t-ty">Breakpoint</span>(start: <span class="t-n">1921</span>, end: <span class="t-ty">double</span>.infinity, name: <span class="t-s">'4K'</span>),
+    ],
+  ),
+  <span class="t-c">// ...</span>
+);</code></pre></figure>
+<figure class="code" dir="ltr"><figcaption><span class="fname">الاستخدام</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">final</span> rb = <span class="t-ty">ResponsiveBreakpoints</span>.<span class="t-f">of</span>(context);
+
+<span class="t-k">if</span> (rb.isMobile) { <span class="t-c">/* ... */</span> }
+<span class="t-k">if</span> (rb.isTablet) { <span class="t-c">/* ... */</span> }
+<span class="t-k">if</span> (rb.<span class="t-f">largerThan</span>(<span class="t-ty">MOBILE</span>)) { <span class="t-c">/* ... */</span> }
+<span class="t-k">if</span> (rb.<span class="t-f">smallerThan</span>(<span class="t-ty">TABLET</span>)) { <span class="t-c">/* ... */</span> }
+<span class="t-k">if</span> (rb.<span class="t-f">between</span>(<span class="t-ty">MOBILE</span>, <span class="t-ty">TABLET</span>)) { <span class="t-c">/* ... */</span> }</code></pre></figure>
+<p>وفيها <code>ResponsiveScaledBox</code> و <code>autoScale</code> على breakpoint معيّن علشان الـ UI يتكبّر بنسبة بدل ما يتمدد (مفيد للـ web بتصميم ثابت العرض). الـ default هو "resize" زي Flutter العادي.</p>
+<div class="callout warn"><span class="ttl">انتبه من تغيّر الـ API بين الإصدارات</span>شكل الـ API في أمثلة قديمة على الإنترنت (<code>ResponsiveWrapper</code>, <code>ResponsiveBreakpoint.resize</code>) غير الإصدار الحالي. تأكد دايماً من صفحة الإصدار الحالي على pub.dev.</div>
+<h3 id="others">حزم تانية (للمعرفة)<a class="anchor" href="#others" aria-label="رابط">#</a></h3>
+<ul>
+<li><b>flutter_screenutil:</b> بيحوّل أحجام التصميم (design size) لأحجام الجهاز (<code>.w</code> <code>.h</code> <code>.sp</code>). سريع في الموبايل، لكنه "scaling" مش "adaptive layout": مش بيغير الـ layout نفسه، فمش كافي لوحده للـ tablet/desktop.</li>
+<li><b>Material 3 / NavigationRail / NavigationBar:</b> جاهزين في الـ SDK ومش محتاج حزمة.</li>
+</ul>
+
+<h2 id="checklist">Checklist قبل ما تعتبر الشاشة responsive<a class="anchor" href="#checklist" aria-label="رابط">#</a></h2>
+<ol class="steps">
+<li>جرّب عرض 320 و 390 و 600 و 840 و 1200 (Chrome DevTools أو <code>flutter run -d chrome</code> وتغيير حجم النافذة).</li>
+<li>لف الجهاز (landscape).</li>
+<li>كبّر الخط 200% من إعدادات النظام.</li>
+<li>جرّب RTL (عربي).</li>
+<li>تأكد إن مفيش overflow، وإن المحتوى محدود العرض على الشاشات الكبيرة.</li>
+<li>تأكد إن الـ navigation مناسب لكل حجم.</li>
+</ol>
+<nav class="pn"><a class="next" href="decision-guide.html"><small>التالي ←</small>دليل القرار: أضع الكود فين؟</a><a class="prev" href="dependency-injection.html"><small>→ السابق</small>Dependency Injection</a></nav></article></main><aside class="toc" aria-label="في هذه الصفحة"><h4>في هذه الصفحة</h4><a class="l2" href="#mindset">العقلية الصح</a><a class="l2" href="#measure">1) القياس: MediaQuery مقابل LayoutBuilder</a><a class="l2" href="#breakpoints">2) الـ Breakpoints</a><a class="l2" href="#builder">3) Widget مساعد: ResponsiveBuilder</a><a class="l2" href="#flexible">4) Widgets مرنة: الأساسيات</a><a class="l3" href="#grid">Grid يتأقلم تلقائياً</a><a class="l3" href="#maxwidth">محتوى بعرض أقصى</a><a class="l3" href="#overflow">تجنب الـ overflow الأصفر والأسود</a><a class="l2" href="#navigation">5) Adaptive Navigation (أهم مثال عملي)</a><a class="l3" href="#masterdetail">List-detail (master-detail)</a><a class="l2" href="#text">6) النصوص والـ Accessibility</a><a class="l2" href="#rtl">7) دعم العربي و RTL</a><a class="l2" href="#packages">8) الحزم: responsive_framework وغيرها</a><a class="l3" href="#rf">responsive_framework</a><a class="l3" href="#others">حزم تانية (للمعرفة)</a><a class="l2" href="#checklist">Checklist قبل ما تعتبر الشاشة responsive</a></aside></div>
+<script src="vendor/bootstrap.bundle.min.js"></script><script src="assets/search-index.js"></script><script src="assets/app.js"></script></body></html>

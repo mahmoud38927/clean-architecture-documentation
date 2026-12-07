@@ -1,0 +1,220 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dependency Injection | مرجع Flutter Architecture</title><link rel="stylesheet" href="vendor/bootstrap.rtl.min.css"><link rel="stylesheet" href="assets/style.css"><script>try{var t=localStorage.getItem('theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t){document.documentElement.dataset.theme=t;document.documentElement.setAttribute('data-bs-theme',t)}}catch(e){}</script></head><body>
+<header class="top"><button class="menu" id="menu" type="button" data-bs-toggle="offcanvas" data-bs-target="#side" aria-controls="side" aria-label="القائمة">☰</button><a class="brand" href="index.html"><span class="logo">F</span> مرجع Flutter Architecture</a><div class="search"><input id="q" type="search" placeholder="ابحث في المرجع…" autocomplete="off" aria-label="بحث"><div id="results" class="results" hidden></div></div><button id="theme" class="icon" aria-label="تغيير الثيم">◐</button></header>
+<div class="shell"><nav class="side offcanvas-lg offcanvas-start" tabindex="-1" id="side" aria-label="الأقسام"><div class="offcanvas-header d-lg-none"><h5 class="offcanvas-title">الأقسام</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#side" aria-label="إغلاق"></button></div><div class="offcanvas-body flex-column"><a href="index.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>الرئيسية</a><a href="clean-architecture.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17l9 5 9-5" opacity=".5"/></svg></span>Clean Architecture</a><a href="feature-first.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span>Feature-first + مثال كامل</a><a href="dependency-injection.html" class="active" aria-current="page"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6"/><path d="M6 8h12v4a6 6 0 01-12 0z"/><path d="M12 18v4"/></svg></span>Dependency Injection</a><a href="responsive.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="11" rx="2"/><rect x="14" y="9" width="8" height="12" rx="2"/></svg></span>Responsive في Flutter</a><a href="decision-guide.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>دليل القرار: أضع الكود فين؟</a><a href="testing.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span>الاختبار (Testing)</a><a href="sources.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M4 17a3 3 0 013-3h12"/></svg></span>المصادر والمصطلحات</a></div></nav><main><article><h1>Dependency Injection (get_it + injectable)</h1>
+<p class="lead">الـ class ما يصنعش اعتمادياته بنفسه، بيستلمها من برّه. ده بيخلي الكود قابل للاختبار والتبديل. get_it هو "الصندوق" اللي بيحتفظ بالـ objects، و injectable بيكتب لك كود التسجيل تلقائياً.</p>
+
+<h2 id="what">يعني إيه DI؟<a class="anchor" href="#what" aria-label="رابط">#</a></h2>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-c">// <bdi>✕ بدون DI: الـ class مربوط بالتنفيذ الحقيقي، ومستحيل تختبره بدون شبكة</bdi></span>
+<span class="t-k">class</span> <span class="t-ty">GetProducts</span> {
+  <span class="t-k">final</span> repo = <span class="t-ty">ProductRepositoryImpl</span>(<span class="t-ty">ProductRemoteDataSourceImpl</span>(<span class="t-ty">Dio</span>()));
+}
+
+<span class="t-c">// <bdi>✓ مع DI: بيستلم "عقد" (interface) من برّه</bdi></span>
+<span class="t-k">class</span> <span class="t-ty">GetProducts</span> {
+  <span class="t-k">const</span> <span class="t-ty">GetProducts</span>(<span class="t-k">this</span>._repository);
+  <span class="t-k">final</span> <span class="t-ty">ProductRepository</span> _repository;
+}</code></pre></figure>
+<p>ده اسمه <b>constructor injection</b> وهو الأسلوب الأساسي. get_it/injectable مجرد أداة تجمّع الـ objects وتسلّمها لبعض. لو قفلت الأداة، الفكرة لسه شغالة.</p>
+<div class="callout"><span class="ttl">Service Locator مقابل DI</span>get_it تقنياً <b>Service Locator</b> (بتسأله: هات لي X). الفرق عن DI الكامل إنك تقدر تنادي <code>getIt&lt;X&gt;()</code> من أي مكان. النصيحة: استخدمه عند "نقطة التركيب" بس (BlocProvider.create، main)، وخلي باقي الـ classes تاخد اعتمادياتها في الـ constructor. كده ما تخبّيش الاعتماديات.</div>
+
+<h2 id="setup">التثبيت<a class="anchor" href="#setup" aria-label="رابط">#</a></h2>
+<figure class="code" dir="ltr"><figcaption><span class="fname">terminal</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-f">flutter</span> pub add get_it injectable
+<span class="t-f">flutter</span> pub add --dev injectable_generator build_runner</code></pre></figure>
+<p>من توثيق get_it على pub.dev: بيشتغل في Flutter و Dart خالص، من غير code generation إلزامي. و injectable بيولّد التسجيل بـ <code>build_runner</code>.</p>
+
+<h2 id="getit">get_it بدون generator (يدوي)<a class="anchor" href="#getit" aria-label="رابط">#</a></h2>
+<p>أحسن طريقة تفهم بيها الأساس. عندك instance واحدة <code>GetIt.instance</code>:</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">core/di/injection.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">import</span> <span class="t-s">'package:get_it/get_it.dart'</span>;
+
+<span class="t-k">final</span> getIt = <span class="t-ty">GetIt</span>.instance;
+
+<span class="t-k">void</span> <span class="t-f">setupDependencies</span>() {
+  <span class="t-c">// <bdi>1) Singleton: بيتعمل فوراً مرة واحدة</bdi></span>
+  getIt.registerSingleton&lt;<span class="t-ty">ApiClient</span>&gt;(<span class="t-ty">ApiClient</span>());
+
+  <span class="t-c">// <bdi>2) LazySingleton: بيتعمل أول ما حد يطلبه، مرة واحدة</bdi></span>
+  getIt.registerLazySingleton&lt;<span class="t-ty">ProductRepository</span>&gt;(
+    () =&gt; <span class="t-ty">ProductRepositoryImpl</span>(<span class="t-f">getIt</span>(), <span class="t-f">getIt</span>()),
+  );
+
+  <span class="t-c">// <bdi>3) Factory: نسخة جديدة في كل طلب</bdi></span>
+  getIt.registerFactory&lt;<span class="t-ty">ProductsCubit</span>&gt;(() =&gt; <span class="t-ty">ProductsCubit</span>(<span class="t-f">getIt</span>()));
+}</code></pre></figure>
+<figure class="code" dir="ltr"><figcaption><span class="fname">الاستخدام</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">final</span> repo = getIt&lt;<span class="t-ty">ProductRepository</span>&gt;();   <span class="t-c">// <bdi>نفس النسخة دايماً</bdi></span>
+<span class="t-k">final</span> cubit1 = getIt&lt;<span class="t-ty">ProductsCubit</span>&gt;();      <span class="t-c">// <bdi>نسخة جديدة</bdi></span>
+<span class="t-k">final</span> cubit2 = getIt&lt;<span class="t-ty">ProductsCubit</span>&gt;();      <span class="t-c">// <bdi>نسخة تانية</bdi></span></code></pre></figure>
+<div class="callout warn"><span class="ttl">انتبه لنوع الـ generic</span>سجّل دايماً بالـ interface: <code>registerLazySingleton&lt;ProductRepository&gt;</code> مش <code>ProductRepositoryImpl</code>. لو نسيت الـ type argument، get_it هيسجّل النوع الحقيقي، والطلب على الـ interface هيفشل.</div>
+
+<h2 id="patterns">أنواع التسجيل: امتى أستخدم أنهي؟<a class="anchor" href="#patterns" aria-label="رابط">#</a></h2>
+<table><thead><tr><th>النوع</th><th>الدالة (get_it)</th><th>annotation (injectable)</th><th>الاستخدام المناسب</th></tr></thead><tbody>
+<tr><td>Singleton</td><td><code>registerSingleton</code></td><td><code>@singleton</code></td><td>حاجة لازم تتجهز من أول التشغيل (مثلاً مراقب اتصال، Analytics)</td></tr>
+<tr><td>Lazy Singleton</td><td><code>registerLazySingleton</code></td><td><code>@lazySingleton</code></td><td><b>الأكثر استخداماً:</b> Repositories, DataSources, Dio, UseCases</td></tr>
+<tr><td>Factory</td><td><code>registerFactory</code></td><td><code>@injectable</code></td><td>حاجة ليها state لكل شاشة: Cubit/Bloc/ViewModel</td></tr>
+<tr><td>Cached Factory</td><td><code>registerCachedFactory</code></td><td><code>@Injectable(cache: true)</code></td><td>factory بتعيد نفس النسخة طالما لسه عايشة (weak reference)</td></tr>
+<tr><td>Factory مع parameters</td><td><code>registerFactoryParam</code></td><td><code>@factoryParam</code></td><td>object محتاج قيمة وقت الطلب (id المنتج)</td></tr>
+<tr><td>Async Singleton</td><td><code>registerSingletonAsync</code></td><td><code>@preResolve</code></td><td>حاجة تتجهز بـ async (SharedPreferences.getInstance)</td></tr>
+</tbody></table>
+<div class="callout ok"><span class="ttl">قاعدة سريعة</span><ul style="margin:.3em 0"><li>بلا state ومشتركة (repos, services) ⟵ <b>lazySingleton</b></li><li>فيها state مرتبطة بشاشة (Cubit) ⟵ <b>factory</b></li><li>محتاجة بيانات وقت الإنشاء ⟵ <b>factory param</b></li></ul></div>
+
+<h3 id="param">Factory مع parameter<a class="anchor" href="#param" aria-label="رابط">#</a></h3>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code>getIt.registerFactoryParam&lt;<span class="t-ty">ProductDetailsCubit</span>, <span class="t-ty">int</span>, <span class="t-k">void</span>&gt;(
+  (productId, _) =&gt; <span class="t-ty">ProductDetailsCubit</span>(<span class="t-f">getIt</span>(), productId),
+);
+
+<span class="t-k">final</span> cubit = getIt&lt;<span class="t-ty">ProductDetailsCubit</span>&gt;(param1: <span class="t-n">42</span>);</code></pre></figure>
+<h3 id="async">Async و allReady<a class="anchor" href="#async" aria-label="رابط">#</a></h3>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code>getIt.registerSingletonAsync&lt;<span class="t-ty">SharedPreferences</span>&gt;(
+  () =&gt; <span class="t-ty">SharedPreferences</span>.<span class="t-f">getInstance</span>(),
+);
+
+<span class="t-ty">Future</span>&lt;<span class="t-k">void</span>&gt; <span class="t-f">main</span>() <span class="t-k">async</span> {
+  <span class="t-ty">WidgetsFlutterBinding</span>.<span class="t-f">ensureInitialized</span>();
+  <span class="t-f">setupDependencies</span>();
+  <span class="t-k">await</span> getIt.<span class="t-f">allReady</span>(); <span class="t-c">// <bdi>استنى كل الـ async registrations</bdi></span>
+  <span class="t-f">runApp</span>(<span class="t-k">const</span> <span class="t-ty">App</span>());
+}</code></pre></figure>
+<h3 id="dispose">التنظيف (dispose)<a class="anchor" href="#dispose" aria-label="رابط">#</a></h3>
+<p>لو الـ singleton بيمسك resource (stream, socket)، مرّر <code>dispose</code> وقت التسجيل، وهيتنادى لما الـ scope يتقفل أو لما تعمل <code>reset()</code> أو <code>unregister</code>:</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code>getIt.registerLazySingleton&lt;<span class="t-ty">SocketService</span>&gt;(
+  () =&gt; <span class="t-ty">SocketService</span>(),
+  dispose: (service) =&gt; service.<span class="t-f">close</span>(),
+);</code></pre></figure>
+
+<h2 id="injectable">injectable: التسجيل بالـ annotations<a class="anchor" href="#injectable" aria-label="رابط">#</a></h2>
+<p>بدل ما تكتب كل <code>register...</code> بإيدك، بتحط annotation على الـ class والـ generator بيكتب الكود (ويرتّب الاعتماديات: لو A محتاج B بيسجّل B الأول).</p>
+<h3 id="init">1) نقطة البداية<a class="anchor" href="#init" aria-label="رابط">#</a></h3>
+<figure class="code" dir="ltr"><figcaption><span class="fname">core/di/injection.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">import</span> <span class="t-s">'package:get_it/get_it.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'package:injectable/injectable.dart'</span>;
+
+<span class="t-k">import</span> <span class="t-s">'injection.config.dart'</span>; <span class="t-c">// <bdi>الملف المولّد</bdi></span>
+
+<span class="t-k">final</span> getIt = <span class="t-ty">GetIt</span>.instance;
+
+<span class="t-a">@InjectableInit</span>(
+  initializerName: <span class="t-s">'init'</span>, <span class="t-c">// <bdi>اسم الـ extension method المولّدة</bdi></span>
+  preferRelativeImports: <span class="t-k">true</span>,
+  asExtension: <span class="t-k">true</span>,
+)
+<span class="t-ty">Future</span>&lt;<span class="t-k">void</span>&gt; <span class="t-f">configureDependencies</span>() <span class="t-k">async</span> =&gt; getIt.<span class="t-f">init</span>();</code></pre></figure>
+<p>بعد ما تكتب الأنوتيشنز، شغّل:</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">terminal</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-f">dart</span> run build_runner build --delete-conflicting-outputs
+<span class="t-c"># أو شغّله في وضع المراقبة أثناء التطوير</span>
+<span class="t-f">dart</span> run build_runner watch --delete-conflicting-outputs</code></pre></figure>
+<h3 id="annotations">2) الـ annotations الأساسية<a class="anchor" href="#annotations" aria-label="رابط">#</a></h3>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-a">@injectable</span>                                   <span class="t-c">// factory</span>
+<span class="t-k">class</span> <span class="t-ty">ProductsCubit</span> <span class="t-k">extends</span> <span class="t-ty">Cubit</span>&lt;<span class="t-ty">ProductsState</span>&gt; {
+  <span class="t-ty">ProductsCubit</span>(<span class="t-k">this</span>._getProducts) : <span class="t-k">super</span>(<span class="t-k">const</span> <span class="t-ty">ProductsInitial</span>());
+  <span class="t-k">final</span> <span class="t-ty">GetProducts</span> _getProducts;
+}
+
+<span class="t-a">@lazySingleton</span>                                <span class="t-c">// lazy singleton</span>
+<span class="t-k">class</span> <span class="t-ty">GetProducts</span> { <span class="t-c">/* ... */</span> }
+
+<span class="t-a">@singleton</span>                                    <span class="t-c">// singleton (eager)</span>
+<span class="t-k">class</span> <span class="t-ty">AnalyticsService</span> { <span class="t-c">/* ... */</span> }
+
+<span class="t-c">// <bdi>تسجيل implementation كـ interface</bdi></span>
+<span class="t-a">@LazySingleton</span>(<span class="t-k">as</span>: <span class="t-ty">ProductRepository</span>)
+<span class="t-k">class</span> <span class="t-ty">ProductRepositoryImpl</span> <span class="t-k">implements</span> <span class="t-ty">ProductRepository</span> { <span class="t-c">/* ... */</span> }</code></pre></figure>
+<h3 id="module">3) Modules للـ third-party<a class="anchor" href="#module" aria-label="رابط">#</a></h3>
+<p>مش بتقدر تحط annotation على كلاس مش بتاعك (Dio, SharedPreferences). الحل: <code>@module</code>:</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">core/di/register_module.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">import</span> <span class="t-s">'package:dio/dio.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'package:injectable/injectable.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'package:shared_preferences/shared_preferences.dart'</span>;
+
+<span class="t-a">@module</span>
+<span class="t-k">abstract</span> <span class="t-k">class</span> <span class="t-ty">RegisterModule</span> {
+  <span class="t-a">@preResolve</span> <span class="t-c">// <bdi>الـ generator هيعمل await وهو بيسجّل</bdi></span>
+  <span class="t-ty">Future</span>&lt;<span class="t-ty">SharedPreferences</span>&gt; <span class="t-k">get</span> prefs =&gt; <span class="t-ty">SharedPreferences</span>.<span class="t-f">getInstance</span>();
+
+  <span class="t-a">@lazySingleton</span>
+  <span class="t-ty">Dio</span> <span class="t-k">get</span> dio =&gt; <span class="t-ty">Dio</span>(
+        <span class="t-ty">BaseOptions</span>(
+          baseUrl: <span class="t-s">'https://api.example.com'</span>,
+          connectTimeout: <span class="t-k">const</span> <span class="t-ty">Duration</span>(seconds: <span class="t-n">10</span>),
+        ),
+      );
+}</code></pre></figure>
+<div class="callout"><span class="ttl">ليه <code>Future&lt;void&gt; configureDependencies</code>؟</span>لأن وجود <code>@preResolve</code> بيخلي <code>getIt.init()</code> ترجع Future. لازم <code>await</code> قبل <code>runApp</code>.</div>
+<h3 id="named">4) أكتر من implementation: Named<a class="anchor" href="#named" aria-label="رابط">#</a></h3>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-a">@module</span>
+<span class="t-k">abstract</span> <span class="t-k">class</span> <span class="t-ty">NamedModule</span> {
+  <span class="t-a">@Named</span>(<span class="t-s">'baseUrl'</span>)
+  <span class="t-ty">String</span> <span class="t-k">get</span> baseUrl =&gt; <span class="t-s">'https://api.example.com'</span>;
+}
+
+<span class="t-a">@lazySingleton</span>
+<span class="t-k">class</span> <span class="t-ty">ApiClient</span> {
+  <span class="t-ty">ApiClient</span>(<span class="t-a">@Named</span>(<span class="t-s">'baseUrl'</span>) <span class="t-k">this</span>.baseUrl);
+  <span class="t-k">final</span> <span class="t-ty">String</span> baseUrl;
+}</code></pre></figure>
+<h3 id="factoryparam">5) factoryParam<a class="anchor" href="#factoryparam" aria-label="رابط">#</a></h3>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-a">@injectable</span>
+<span class="t-k">class</span> <span class="t-ty">ProductDetailsCubit</span> <span class="t-k">extends</span> <span class="t-ty">Cubit</span>&lt;<span class="t-ty">ProductDetailsState</span>&gt; {
+  <span class="t-ty">ProductDetailsCubit</span>(<span class="t-k">this</span>._getProduct, <span class="t-a">@factoryParam</span> <span class="t-k">this</span>.productId)
+      : <span class="t-k">super</span>(<span class="t-k">const</span> <span class="t-ty">ProductDetailsInitial</span>());
+  <span class="t-k">final</span> <span class="t-ty">GetProduct</span> _getProduct;
+  <span class="t-k">final</span> <span class="t-ty">int</span> productId;
+}
+
+<span class="t-c">// <bdi>الاستخدام</bdi></span>
+<span class="t-k">final</span> cubit = getIt&lt;<span class="t-ty">ProductDetailsCubit</span>&gt;(param1: <span class="t-n">42</span>);</code></pre></figure>
+<h3 id="env">6) Environments (dev / prod / test)<a class="anchor" href="#env" aria-label="رابط">#</a></h3>
+<p>سجّل implementations مختلفة حسب البيئة. مفيد لتبديل الـ API الحقيقي بـ Fake:</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-a">@Environment</span>(<span class="t-ty">Environment</span>.dev)
+<span class="t-a">@LazySingleton</span>(<span class="t-k">as</span>: <span class="t-ty">ProductRemoteDataSource</span>)
+<span class="t-k">class</span> <span class="t-ty">FakeProductRemoteDataSource</span> <span class="t-k">implements</span> <span class="t-ty">ProductRemoteDataSource</span> { <span class="t-c">/* ... */</span> }
+
+<span class="t-a">@Environment</span>(<span class="t-ty">Environment</span>.prod)
+<span class="t-a">@LazySingleton</span>(<span class="t-k">as</span>: <span class="t-ty">ProductRemoteDataSource</span>)
+<span class="t-k">class</span> <span class="t-ty">ProductRemoteDataSourceImpl</span> <span class="t-k">implements</span> <span class="t-ty">ProductRemoteDataSource</span> { <span class="t-c">/* ... */</span> }
+
+<span class="t-c">// <bdi>في main</bdi></span>
+<span class="t-k">await</span> getIt.<span class="t-f">init</span>(environment: <span class="t-ty">Environment</span>.dev);</code></pre></figure>
+<p>الـ <code>configureDependencies</code> ممكن تاخد <code>String environment</code> وتمررها لـ <code>getIt.init(environment: ...)</code>. الـ dependencies اللي من غير environment بتتسجل دايماً.</p>
+
+<h2 id="scopes">Scopes (النطاقات)<a class="anchor" href="#scopes" aria-label="رابط">#</a></h2>
+<p>الـ scope = طبقة من التسجيلات تتحط فوق الحالية، وتتشال بكل اللي فيها. الاستخدام الكلاسيكي: <b>بيانات جلسة المستخدم</b> (بعد login، قبل logout). لما تعمل push لـ scope جديد، أي تسجيل جواه يخفي القديم بنفس النوع، ولما تعمل pop الأصل يرجع.</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-c">// <bdi>بعد تسجيل الدخول</bdi></span>
+getIt.<span class="t-f">pushNewScope</span>(
+  scopeName: <span class="t-s">'session'</span>,
+  init: (scope) {
+    scope.registerSingleton&lt;<span class="t-ty">UserSession</span>&gt;(<span class="t-ty">UserSession</span>(user));
+    scope.registerLazySingleton&lt;<span class="t-ty">CartRepository</span>&gt;(() =&gt; <span class="t-ty">CartRepositoryImpl</span>(user.id));
+  },
+  dispose: () =&gt; <span class="t-f">debugPrint</span>(<span class="t-s">'session scope closed'</span>),
+);
+
+<span class="t-c">// <bdi>عند تسجيل الخروج: كل اللي في الـ scope بيتمسح (ويتنادى dispose بتاعه)</bdi></span>
+<span class="t-k">await</span> getIt.<span class="t-f">dropScope</span>(<span class="t-s">'session'</span>);</code></pre></figure>
+<p>مع injectable: حط <code>@Scope('session')</code> (أو <code>scope: 'session'</code> جوه <code>@Injectable</code> وأخواتها) والـ generator هيعمل لها init method منفصلة تناديها وقت ما تعوز.</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-a">@Scope</span>(<span class="t-s">'session'</span>)
+<span class="t-a">@lazySingleton</span>
+<span class="t-k">class</span> <span class="t-ty">CartRepositoryImpl</span> <span class="t-k">implements</span> <span class="t-ty">CartRepository</span> { <span class="t-c">/* ... */</span> }</code></pre></figure>
+<div class="callout warn"><span class="ttl">امتى أستخدم scope؟</span>لما عندك حاجة عمرها أقصر من التطبيق وأطول من شاشة: جلسة user، مرحلة checkout. لو الشاشة بس هي اللي محتاجاه، استخدم <code>BlocProvider</code> مع factory وكفاية.</div>
+
+<h2 id="usage">استخدام الـ DI في الـ UI<a class="anchor" href="#usage" aria-label="رابط">#</a></h2>
+<ul>
+<li><b>Cubit/Bloc:</b> <code>BlocProvider(create: (_) => getIt&lt;ProductsCubit&gt;())</code>، والـ BlocProvider هو اللي بيقفله.</li>
+<li><b>Services مشتركة:</b> خدها في constructor الـ UseCase/Repository، مش من الـ Widget.</li>
+<li><b>ممنوع</b> تنادي <code>getIt</code> جوه <code>build()</code> بتاع widget لجلب repository، ولا جوه الـ domain.</li>
+</ul>
+<div class="callout bad"><span class="ttl">Anti-patterns</span><ul style="margin:.3em 0"><li>استدعاء <code>getIt&lt;X&gt;()</code> جوه UseCase أو Entity (اعتمادية مخفية). مرّره في الـ constructor.</li><li>تسجيل Cubit كـ singleton (state قديمة تفضل عايشة).</li><li>نسيان الـ interface في الـ generic.</li><li>أكتر من <code>GetIt.instance</code> بدون سبب.</li></ul></div>
+
+<h2 id="alternatives">بدائل وملاحظات<a class="anchor" href="#alternatives" aria-label="رابط">#</a></h2>
+<ul>
+<li><b>Provider / Riverpod:</b> بيعملوا DI مرتبط بشجرة الـ widgets. Riverpod بيعتبر نفسه بديل كامل. مفيش "أفضل" مطلقة، المهم الاتساق في المشروع.</li>
+<li><b>injectable مع lean_builder:</b> توثيق injectable بيذكر إمكانية استخدام <code>lean_builder</code> بدل <code>build_runner</code> لسرعة أكبر.</li>
+<li><b>بدون generator:</b> مشروع صغير؟ التسجيل اليدوي في ملف واحد كفاية وأوضح.</li>
+</ul>
+
+<h2 id="troubleshoot">أخطاء شائعة<a class="anchor" href="#troubleshoot" aria-label="رابط">#</a></h2>
+<table><thead><tr><th>الرسالة / العَرَض</th><th>السبب والحل</th></tr></thead><tbody>
+<tr><td><code>Object/factory with type X is not registered inside GetIt</code></td><td>مسجلتش النوع، أو سجلت Impl بدل الـ interface، أو نسيت تعمل <code>build_runner</code>، أو لسه ما ناديتش <code>configureDependencies()</code>.</td></tr>
+<tr><td>الكود المولّد مش بيتحدث</td><td>شغّل <code>dart run build_runner build --delete-conflicting-outputs</code>.</td></tr>
+<tr><td>الـ Cubit بيرجع بالـ state القديمة</td><td>مسجّله singleton. خليه <code>@injectable</code>.</td></tr>
+<tr><td><code>already registered</code> في الاختبارات</td><td>اعمل <code>getIt.reset()</code> في <code>setUp</code>/<code>tearDown</code>، أو استخدم scope للاختبار.</td></tr>
+<tr><td>التطبيق بيبدأ قبل ما الـ prefs تجهز</td><td>تأكد من <code>await configureDependencies()</code> قبل <code>runApp</code>.</td></tr>
+</tbody></table>
+<nav class="pn"><a class="next" href="responsive.html"><small>التالي ←</small>Responsive في Flutter</a><a class="prev" href="feature-first.html"><small>→ السابق</small>Feature-first + مثال كامل</a></nav></article></main><aside class="toc" aria-label="في هذه الصفحة"><h4>في هذه الصفحة</h4><a class="l2" href="#what">يعني إيه DI؟</a><a class="l2" href="#setup">التثبيت</a><a class="l2" href="#getit">get_it بدون generator (يدوي)</a><a class="l2" href="#patterns">أنواع التسجيل: امتى أستخدم أنهي؟</a><a class="l3" href="#param">Factory مع parameter</a><a class="l3" href="#async">Async و allReady</a><a class="l3" href="#dispose">التنظيف (dispose)</a><a class="l2" href="#injectable">injectable: التسجيل بالـ annotations</a><a class="l3" href="#init">1) نقطة البداية</a><a class="l3" href="#annotations">2) الـ annotations الأساسية</a><a class="l3" href="#module">3) Modules للـ third-party</a><a class="l3" href="#named">4) أكتر من implementation: Named</a><a class="l3" href="#factoryparam">5) factoryParam</a><a class="l3" href="#env">6) Environments (dev / prod / test)</a><a class="l2" href="#scopes">Scopes (النطاقات)</a><a class="l2" href="#usage">استخدام الـ DI في الـ UI</a><a class="l2" href="#alternatives">بدائل وملاحظات</a><a class="l2" href="#troubleshoot">أخطاء شائعة</a></aside></div>
+<script src="vendor/bootstrap.bundle.min.js"></script><script src="assets/search-index.js"></script><script src="assets/app.js"></script></body></html>

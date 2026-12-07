@@ -1,0 +1,178 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الاختبار (Testing) | مرجع Flutter Architecture</title><link rel="stylesheet" href="vendor/bootstrap.rtl.min.css"><link rel="stylesheet" href="assets/style.css"><script>try{var t=localStorage.getItem('theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t){document.documentElement.dataset.theme=t;document.documentElement.setAttribute('data-bs-theme',t)}}catch(e){}</script></head><body>
+<header class="top"><button class="menu" id="menu" type="button" data-bs-toggle="offcanvas" data-bs-target="#side" aria-controls="side" aria-label="القائمة">☰</button><a class="brand" href="index.html"><span class="logo">F</span> مرجع Flutter Architecture</a><div class="search"><input id="q" type="search" placeholder="ابحث في المرجع…" autocomplete="off" aria-label="بحث"><div id="results" class="results" hidden></div></div><button id="theme" class="icon" aria-label="تغيير الثيم">◐</button></header>
+<div class="shell"><nav class="side offcanvas-lg offcanvas-start" tabindex="-1" id="side" aria-label="الأقسام"><div class="offcanvas-header d-lg-none"><h5 class="offcanvas-title">الأقسام</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#side" aria-label="إغلاق"></button></div><div class="offcanvas-body flex-column"><a href="index.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>الرئيسية</a><a href="clean-architecture.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17l9 5 9-5" opacity=".5"/></svg></span>Clean Architecture</a><a href="feature-first.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span>Feature-first + مثال كامل</a><a href="dependency-injection.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6"/><path d="M6 8h12v4a6 6 0 01-12 0z"/><path d="M12 18v4"/></svg></span>Dependency Injection</a><a href="responsive.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="11" rx="2"/><rect x="14" y="9" width="8" height="12" rx="2"/></svg></span>Responsive في Flutter</a><a href="decision-guide.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>دليل القرار: أضع الكود فين؟</a><a href="testing.html" class="active" aria-current="page"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span>الاختبار (Testing)</a><a href="sources.html"><span class="ic"><svg class="svgi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M4 17a3 3 0 013-3h12"/></svg></span>المصادر والمصطلحات</a></div></nav><main><article><h1>الاختبار (Testing)</h1>
+<p class="lead">أكبر مكسب من الـ architecture دي إنك تختبر كل طبقة لوحدها، وبسرعة، بإنك تبدّل الاعتماديات بـ mocks.</p>
+
+<h2 id="pyramid">إيه اللي تختبره في كل طبقة<a class="anchor" href="#pyramid" aria-label="رابط">#</a></h2>
+<table><thead><tr><th>الطبقة</th><th>نوع الاختبار</th><th>بتبدّل إيه بـ mock</th></tr></thead><tbody>
+<tr><td>Domain (UseCase)</td><td>Unit test</td><td>الـ Repository</td></tr>
+<tr><td>Data (RepositoryImpl)</td><td>Unit test</td><td>Remote/Local DataSource</td></tr>
+<tr><td>Data (DataSource)</td><td>Unit test</td><td>Dio (أو http client)</td></tr>
+<tr><td>Presentation (Cubit)</td><td>Unit test (bloc_test)</td><td>الـ UseCase</td></tr>
+<tr><td>Presentation (Widget)</td><td>Widget test</td><td>الـ Cubit (MockCubit) أو الـ UseCase</td></tr>
+</tbody></table>
+<p>الحزم: <code>mocktail</code> (mocks بدون code generation) و <code>bloc_test</code>. (ضفناهم في خطوة التثبيت كـ dev dependencies.)</p>
+
+<h2 id="usecase">اختبار الـ UseCase<a class="anchor" href="#usecase" aria-label="رابط">#</a></h2>
+<figure class="code" dir="ltr"><figcaption><span class="fname">test/features/products/domain/usecases/get_products_test.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">import</span> <span class="t-s">'package:flutter_test/flutter_test.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'package:fpdart/fpdart.dart'</span>;
+<span class="t-k">import</span> <span class="t-s">'package:mocktail/mocktail.dart'</span>;
+
+<span class="t-k">class</span> <span class="t-ty">MockProductRepository</span> <span class="t-k">extends</span> <span class="t-ty">Mock</span> <span class="t-k">implements</span> <span class="t-ty">ProductRepository</span> {}
+
+<span class="t-k">void</span> <span class="t-f">main</span>() {
+  <span class="t-k">late</span> <span class="t-ty">MockProductRepository</span> repository;
+  <span class="t-k">late</span> <span class="t-ty">GetProducts</span> useCase;
+
+  <span class="t-f">setUp</span>(() {
+    repository = <span class="t-ty">MockProductRepository</span>();
+    useCase = <span class="t-ty">GetProducts</span>(repository);
+  });
+
+  <span class="t-k">const</span> products = [<span class="t-ty">Product</span>(id: <span class="t-n">1</span>, name: <span class="t-s">'Honey'</span>, price: <span class="t-n">120</span>)];
+
+  <span class="t-f">test</span>(<span class="t-s">'يرجّع المنتجات من الـ repository'</span>, () <span class="t-k">async</span> {
+    <span class="t-k">when</span>(() =&gt; repository.<span class="t-f">getProducts</span>())
+        .<span class="t-f">thenAnswer</span>((_) <span class="t-k">async</span> =&gt; <span class="t-k">const</span> <span class="t-ty">Right</span>(products));
+
+    <span class="t-k">final</span> result = <span class="t-k">await</span> <span class="t-f">useCase</span>(<span class="t-k">const</span> <span class="t-ty">NoParams</span>());
+
+    <span class="t-f">expect</span>(result, <span class="t-k">const</span> <span class="t-ty">Right</span>&lt;<span class="t-ty">Failure</span>, <span class="t-ty">List</span>&lt;<span class="t-ty">Product</span>&gt;&gt;(products));
+    <span class="t-f">verify</span>(() =&gt; repository.<span class="t-f">getProducts</span>()).<span class="t-f">called</span>(<span class="t-n">1</span>);
+    <span class="t-f">verifyNoMoreInteractions</span>(repository);
+  });
+}</code></pre></figure>
+
+<h2 id="repo">اختبار الـ Repository<a class="anchor" href="#repo" aria-label="رابط">#</a></h2>
+<p>هنا بتتأكد من القرارات: لو الشبكة فشلت يرجع من الـ cache؟ ولو الاتنين فشلوا يرجع Failure؟</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">test/features/products/data/repositories/product_repository_impl_test.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">class</span> <span class="t-ty">MockRemote</span> <span class="t-k">extends</span> <span class="t-ty">Mock</span> <span class="t-k">implements</span> <span class="t-ty">ProductRemoteDataSource</span> {}
+<span class="t-k">class</span> <span class="t-ty">MockLocal</span> <span class="t-k">extends</span> <span class="t-ty">Mock</span> <span class="t-k">implements</span> <span class="t-ty">ProductLocalDataSource</span> {}
+
+<span class="t-k">void</span> <span class="t-f">main</span>() {
+  <span class="t-k">late</span> <span class="t-ty">MockRemote</span> remote;
+  <span class="t-k">late</span> <span class="t-ty">MockLocal</span> local;
+  <span class="t-k">late</span> <span class="t-ty">ProductRepositoryImpl</span> repository;
+
+  <span class="t-k">const</span> models = [<span class="t-ty">ProductModel</span>(id: <span class="t-n">1</span>, name: <span class="t-s">'Honey'</span>, price: <span class="t-n">120</span>)];
+
+  <span class="t-f">setUp</span>(() {
+    remote = <span class="t-ty">MockRemote</span>();
+    local = <span class="t-ty">MockLocal</span>();
+    repository = <span class="t-ty">ProductRepositoryImpl</span>(remote, local);
+  });
+
+  <span class="t-f">test</span>(<span class="t-s">'نجاح: يرجّع الداتا ويحفظها في الـ cache'</span>, () <span class="t-k">async</span> {
+    <span class="t-k">when</span>(() =&gt; remote.<span class="t-f">fetchProducts</span>()).<span class="t-f">thenAnswer</span>((_) <span class="t-k">async</span> =&gt; models);
+    <span class="t-k">when</span>(() =&gt; local.<span class="t-f">cacheProducts</span>(models)).<span class="t-f">thenAnswer</span>((_) <span class="t-k">async</span> {});
+
+    <span class="t-k">final</span> result = <span class="t-k">await</span> repository.<span class="t-f">getProducts</span>();
+
+    <span class="t-f">expect</span>(result.<span class="t-f">isRight</span>(), <span class="t-k">true</span>);
+    <span class="t-f">verify</span>(() =&gt; local.<span class="t-f">cacheProducts</span>(models)).<span class="t-f">called</span>(<span class="t-n">1</span>);
+  });
+
+  <span class="t-f">test</span>(<span class="t-s">'فشل السيرفر: يرجع للـ cache'</span>, () <span class="t-k">async</span> {
+    <span class="t-k">when</span>(() =&gt; remote.<span class="t-f">fetchProducts</span>()).<span class="t-f">thenThrow</span>(<span class="t-k">const</span> <span class="t-ty">ServerException</span>());
+    <span class="t-k">when</span>(() =&gt; local.<span class="t-f">getCachedProducts</span>()).<span class="t-f">thenAnswer</span>((_) <span class="t-k">async</span> =&gt; models);
+
+    <span class="t-k">final</span> result = <span class="t-k">await</span> repository.<span class="t-f">getProducts</span>();
+
+    <span class="t-f">expect</span>(result.<span class="t-f">isRight</span>(), <span class="t-k">true</span>);
+  });
+
+  <span class="t-f">test</span>(<span class="t-s">'فشل السيرفر ومفيش cache: يرجّع Failure'</span>, () <span class="t-k">async</span> {
+    <span class="t-k">when</span>(() =&gt; remote.<span class="t-f">fetchProducts</span>()).<span class="t-f">thenThrow</span>(<span class="t-k">const</span> <span class="t-ty">ServerException</span>());
+    <span class="t-k">when</span>(() =&gt; local.<span class="t-f">getCachedProducts</span>()).<span class="t-f">thenThrow</span>(<span class="t-k">const</span> <span class="t-ty">CacheException</span>());
+
+    <span class="t-k">final</span> result = <span class="t-k">await</span> repository.<span class="t-f">getProducts</span>();
+
+    <span class="t-f">expect</span>(result.<span class="t-f">isLeft</span>(), <span class="t-k">true</span>);
+  });
+}</code></pre></figure>
+
+<h2 id="cubit">اختبار الـ Cubit<a class="anchor" href="#cubit" aria-label="رابط">#</a></h2>
+<p>الـ <code>blocTest</code> بتختبر تسلسل الـ states. لاحظ إن <code>ProductsInitial</code> هي الـ initial state فمش بتظهر في expect.</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">test/features/products/presentation/cubit/products_cubit_test.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">import</span> <span class="t-s">'package:bloc_test/bloc_test.dart'</span>;
+
+<span class="t-k">class</span> <span class="t-ty">MockGetProducts</span> <span class="t-k">extends</span> <span class="t-ty">Mock</span> <span class="t-k">implements</span> <span class="t-ty">GetProducts</span> {}
+
+<span class="t-k">void</span> <span class="t-f">main</span>() {
+  <span class="t-k">late</span> <span class="t-ty">MockGetProducts</span> getProducts;
+
+  <span class="t-f">setUpAll</span>(() =&gt; <span class="t-f">registerFallbackValue</span>(<span class="t-k">const</span> <span class="t-ty">NoParams</span>()));
+  <span class="t-f">setUp</span>(() =&gt; getProducts = <span class="t-ty">MockGetProducts</span>());
+
+  <span class="t-k">const</span> products = [<span class="t-ty">Product</span>(id: <span class="t-n">1</span>, name: <span class="t-s">'Honey'</span>, price: <span class="t-n">120</span>)];
+
+  blocTest&lt;<span class="t-ty">ProductsCubit</span>, <span class="t-ty">ProductsState</span>&gt;(
+    <span class="t-s">'نجاح: Loading ثم Loaded'</span>,
+    setUp: () =&gt; <span class="t-k">when</span>(() =&gt; <span class="t-f">getProducts</span>(<span class="t-f">any</span>()))
+        .<span class="t-f">thenAnswer</span>((_) <span class="t-k">async</span> =&gt; <span class="t-k">const</span> <span class="t-ty">Right</span>(products)),
+    build: () =&gt; <span class="t-ty">ProductsCubit</span>(getProducts),
+    act: (cubit) =&gt; cubit.<span class="t-f">load</span>(),
+    expect: () =&gt; [
+      isA&lt;<span class="t-ty">ProductsLoading</span>&gt;(),
+      isA&lt;<span class="t-ty">ProductsLoaded</span>&gt;().<span class="t-f">having</span>((s) =&gt; s.products, <span class="t-s">'products'</span>, products),
+    ],
+  );
+
+  blocTest&lt;<span class="t-ty">ProductsCubit</span>, <span class="t-ty">ProductsState</span>&gt;(
+    <span class="t-s">'فشل: Loading ثم Error'</span>,
+    setUp: () =&gt; <span class="t-k">when</span>(() =&gt; <span class="t-f">getProducts</span>(<span class="t-f">any</span>()))
+        .<span class="t-f">thenAnswer</span>((_) <span class="t-k">async</span> =&gt; <span class="t-k">const</span> <span class="t-ty">Left</span>(<span class="t-ty">ServerFailure</span>(<span class="t-s">'boom'</span>))),
+    build: () =&gt; <span class="t-ty">ProductsCubit</span>(getProducts),
+    act: (cubit) =&gt; cubit.<span class="t-f">load</span>(),
+    expect: () =&gt; [
+      isA&lt;<span class="t-ty">ProductsLoading</span>&gt;(),
+      isA&lt;<span class="t-ty">ProductsError</span>&gt;().<span class="t-f">having</span>((s) =&gt; s.message, <span class="t-s">'message'</span>, <span class="t-s">'boom'</span>),
+    ],
+  );
+}</code></pre></figure>
+<div class="callout warn"><span class="ttl">فخ شائع</span>الـ Bloc/Cubit <b>مش بيصدر</b> state لو مساوية للحالية (==). لو الـ initial state هي <code>Loading</code> وعملت <code>emit(Loading())</code> من أول، الـ emit هتتجاهل. عشان كده فصلنا <code>ProductsInitial</code>.</div>
+<div class="callout"><span class="ttl">ملاحظة عن <code>Mock</code> لـ UseCase</span>لأن <code>GetProducts</code> class عادية بـ <code>call</code>، <code>mocktail</code> بيعرف يعمل لها mock. استخدم <code>registerFallbackValue</code> لأي نوع بتمرره لـ <code>any()</code> (هنا <code>NoParams</code>).</div>
+
+<h2 id="widget">اختبار الـ Widget<a class="anchor" href="#widget" aria-label="رابط">#</a></h2>
+<p>بتجهّز state ثابتة للـ Cubit وتتأكد إن الـ UI بتعرضها صح. <code>MockCubit</code> بتجي من <code>bloc_test</code>.</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname">test/.../products_page_test.dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-k">class</span> <span class="t-ty">MockProductsCubit</span> <span class="t-k">extends</span> <span class="t-ty">MockCubit</span>&lt;<span class="t-ty">ProductsState</span>&gt;
+    <span class="t-k">implements</span> <span class="t-ty">ProductsCubit</span> {}
+
+<span class="t-k">void</span> <span class="t-f">main</span>() {
+  <span class="t-f">testWidgets</span>(<span class="t-s">'يعرض أسماء المنتجات في حالة Loaded'</span>, (tester) <span class="t-k">async</span> {
+    <span class="t-k">final</span> cubit = <span class="t-ty">MockProductsCubit</span>();
+    <span class="t-f">whenListen</span>(
+      cubit,
+      <span class="t-k">const</span> <span class="t-ty">Stream</span>&lt;<span class="t-ty">ProductsState</span>&gt;.<span class="t-f">empty</span>(),
+      initialState: <span class="t-k">const</span> <span class="t-ty">ProductsLoaded</span>([
+        <span class="t-ty">Product</span>(id: <span class="t-n">1</span>, name: <span class="t-s">'Honey'</span>, price: <span class="t-n">120</span>),
+      ]),
+    );
+
+    <span class="t-k">await</span> tester.<span class="t-f">pumpWidget</span>(
+      <span class="t-ty">MaterialApp</span>(
+        home: <span class="t-ty">BlocProvider</span>&lt;<span class="t-ty">ProductsCubit</span>&gt;.<span class="t-f">value</span>(
+          value: cubit,
+          child: <span class="t-k">const</span> <span class="t-ty">ProductsView</span>(),
+        ),
+      ),
+    );
+
+    <span class="t-f">expect</span>(find.<span class="t-f">text</span>(<span class="t-s">'Honey'</span>), findsOneWidget);
+  });
+}</code></pre></figure>
+
+<h2 id="di">الـ DI في الاختبارات<a class="anchor" href="#di" aria-label="رابط">#</a></h2>
+<p>في unit tests مش محتاج get_it أصلاً: بتمرر الـ mocks في الـ constructor (ده سبب إننا نستخدم constructor injection). لو اختبرت integration وفيه getIt:</p>
+<figure class="code" dir="ltr"><figcaption><span class="fname lang">dart</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-f">setUp</span>(() <span class="t-k">async</span> {
+  <span class="t-k">await</span> getIt.<span class="t-f">reset</span>();                    <span class="t-c">// <bdi>نظّف التسجيلات القديمة</bdi></span>
+  getIt.registerSingleton&lt;<span class="t-ty">ProductRepository</span>&gt;(<span class="t-ty">MockProductRepository</span>());
+});
+
+<span class="t-f">tearDown</span>(() =&gt; getIt.<span class="t-f">reset</span>());</code></pre></figure>
+<p>ولو استخدمت injectable مع environments، سجّل الـ fakes تحت <code>Environment.test</code> وابدأ بـ <code>getIt.init(environment: Environment.test)</code>.</p>
+
+<h2 id="run">تشغيل الاختبارات<a class="anchor" href="#run" aria-label="رابط">#</a></h2>
+<figure class="code" dir="ltr"><figcaption><span class="fname">terminal</span><button class="copy" type="button" aria-label="نسخ الكود">نسخ</button></figcaption><pre><code><span class="t-f">flutter</span> test                       # كل الاختبارات
+<span class="t-f">flutter</span> test test/features/products   # مجلد معيّن
+<span class="t-f">flutter</span> test --coverage            # تقرير التغطية</code></pre></figure>
+<nav class="pn"><a class="next" href="sources.html"><small>التالي ←</small>المصادر والمصطلحات</a><a class="prev" href="decision-guide.html"><small>→ السابق</small>دليل القرار: أضع الكود فين؟</a></nav></article></main><aside class="toc" aria-label="في هذه الصفحة"><h4>في هذه الصفحة</h4><a class="l2" href="#pyramid">إيه اللي تختبره في كل طبقة</a><a class="l2" href="#usecase">اختبار الـ UseCase</a><a class="l2" href="#repo">اختبار الـ Repository</a><a class="l2" href="#cubit">اختبار الـ Cubit</a><a class="l2" href="#widget">اختبار الـ Widget</a><a class="l2" href="#di">الـ DI في الاختبارات</a><a class="l2" href="#run">تشغيل الاختبارات</a></aside></div>
+<script src="vendor/bootstrap.bundle.min.js"></script><script src="assets/search-index.js"></script><script src="assets/app.js"></script></body></html>
